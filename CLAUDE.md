@@ -14,7 +14,7 @@ pnpm lint         # Check formatting (prettier) and linting (eslint)
 pnpm format       # Auto-fix formatting with prettier
 ```
 
-There is no test suite configured.
+Tests run with `pnpm test` (vitest, `src/**/*.test.ts`).
 
 After adding/modifying Prisma schema: `pnpm exec prisma generate` (runs automatically via `postinstall`).
 For DB migrations: `pnpm exec prisma migrate dev`.
@@ -38,7 +38,7 @@ Prisma with PostgreSQL. Schema at `prisma/schema.prisma`. Key tables:
 - `videoTable` — HLS/MP4 video metadata
 - `videoProcess` — classroom session recordings
 
-Env vars needed: `DATABASE_URL`, `DIRECT_URL` (for migrations). App code reads env vars from `$app/env/private` / `$app/env/public`, and every variable must be declared in `src/env.ts`. Google Meet classroom features also require `SERVICE_CLIENT_EMAIL`, `SERVICE_PRIVATE_KEY`, `SERVICE_SUBJECT`, and `PUBSUB_TOPIC` (Google Cloud Pub/Sub topic for recording events).
+Env vars needed: `DATABASE_URL`, `DIRECT_URL` (for migrations). App code reads env vars from `$app/env/private` / `$app/env/public`, and every variable must be declared in `src/env.ts`. Google Meet classroom features also require `SERVICE_CLIENT_EMAIL`, `SERVICE_PRIVATE_KEY`, `SERVICE_SUBJECT`, and `PUBSUB_TOPIC` (Google Cloud Pub/Sub topic for recording events). Image uploads require `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and `R2_PUBLIC_URL` (optional at startup; uploads return 503 without them).
 
 ### Routes and API
 
@@ -50,7 +50,7 @@ API endpoints at `src/routes/api/` handle mutations (blog CRUD, image processing
 
 - **Rich text:** TipTap editor (`src/lib/components/TipTap.svelte`). Content stored and retrieved as TipTap JSON. Use `TipTapRender.svelte` or `TipTapView.svelte` to display it.
 - **Video:** Video.js 10 (`@videojs/html`), with `<hlsjs-video>` for HLS. `Player.svelte` loads the custom elements client-side in `onMount`. `src/lib/utils.ts` builds MP4/HLS sources; MP4s have no quality menu, so `pickVideoSrc` picks one from the player width × pixel ratio. Playback position is saved to `localStorage` by `Player.svelte` (Video.js doesn't yet).
-- **Images:** Server-side resizing via `sharp` in `/api/processImage`.
+- **Images:** `/api/processImage` resizes to WebP with `sharp`, uploads to Cloudflare R2 (`src/lib/server/storage.ts`) and returns the public URL, which is what `postPicture` and TipTap image nodes store. Keys are content hashes. `src/lib/server/imageStore.ts` holds the R2 logic with no SvelteKit imports so `scripts/migrate-images-to-r2.ts` can share it.
 
 ### Imports and config
 
