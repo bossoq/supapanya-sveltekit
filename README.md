@@ -30,15 +30,20 @@ pnpm dev
 
 ## Environment Variables
 
-| Variable               | Description                                          |
-| ---------------------- | ---------------------------------------------------- |
-| `DATABASE_URL`         | PostgreSQL connection string                         |
-| `DIRECT_URL`           | PostgreSQL direct connection (for migrations)        |
-| `JWT_SECRET`           | Secret key for signing JWT tokens                    |
-| `SERVICE_CLIENT_EMAIL` | Google service account email (for Google Meet)       |
-| `SERVICE_PRIVATE_KEY`  | Google service account private key                   |
-| `SERVICE_SUBJECT`      | Google Workspace user to impersonate                 |
-| `PUBSUB_TOPIC`         | Google Cloud Pub/Sub topic for Meet recording events |
+| Variable               | Description                                             |
+| ---------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`         | PostgreSQL connection string                            |
+| `DIRECT_URL`           | PostgreSQL direct connection (for migrations)           |
+| `JWT_SECRET`           | Secret key for signing JWT tokens                       |
+| `SERVICE_CLIENT_EMAIL` | Google service account email (for Google Meet)          |
+| `SERVICE_PRIVATE_KEY`  | Google service account private key                      |
+| `SERVICE_SUBJECT`      | Google Workspace user to impersonate                    |
+| `PUBSUB_TOPIC`         | Google Cloud Pub/Sub topic for Meet recording events    |
+| `R2_ACCOUNT_ID`        | Cloudflare account ID (for image uploads)               |
+| `R2_ACCESS_KEY_ID`     | R2 API token access key ID                              |
+| `R2_SECRET_ACCESS_KEY` | R2 API token secret access key                          |
+| `R2_BUCKET`            | R2 bucket name                                          |
+| `R2_PUBLIC_URL`        | Public base URL of the bucket (custom domain or r2.dev) |
 
 ## Commands
 

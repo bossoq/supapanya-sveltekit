@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { imageStoreConfigured, uploadImage } from '#lib/server/storage.js'
 import type { RequestHandler } from './$types'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
@@ -11,6 +12,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
   }
   if (!user.meta.isAdmin) {
     return Response.json({ success: false, message: 'Forbidden' }, { status: 403 })
+  }
+
+  if (!imageStoreConfigured) {
+    return Response.json(
+      { success: false, message: 'Image storage is not configured' },
+      { status: 503 }
+    )
   }
 
   const data = await request.formData()
@@ -32,13 +40,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     return Response.json({ success: false, message: 'Image exceeds 10 MB limit' }, { status: 400 })
   }
   const imageBuffer = Buffer.from(await image.arrayBuffer())
-  const resizedImage = await resizeImage(imageBuffer, imageType)
-  if (!resizedImage) {
-    return Response.json({ success: false, message: 'Error resizing image' }, { status: 500 })
+  try {
+    const imageUrl = await resizeImage(imageBuffer, imageType)
+    return Response.json({ success: true, image: imageUrl })
+  } catch (error) {
+    console.error('processImage failed:', error)
+    return Response.json({ success: false, message: 'Error processing image' }, { status: 500 })
   }
-  return Response.json({ success: true, image: resizedImage })
 }
 
+/** Resizes to WebP, stores it, and returns the public URL. */
 const resizeImage = async (data: Buffer, imageType = 'full'): Promise<string> => {
   if (!data) {
     throw new Error('Invalid image')
@@ -50,7 +61,7 @@ const resizeImage = async (data: Buffer, imageType = 'full'): Promise<string> =>
     const newWidth = Math.min(metadata.width, imageType === 'full' ? 2048 : 640)
     const newHeight = Math.round(newWidth / aspectRatio)
     const resizedImage = await image.resize(newWidth, newHeight).webp().toBuffer()
-    return `data:image/webp;base64,${resizedImage.toString('base64')}`
+    return uploadImage(resizedImage, 'image/webp')
   } else {
     throw new Error('Invalid image')
   }

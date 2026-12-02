@@ -7,5 +7,11 @@ export const variables = defineEnvVars({
   SERVICE_SUBJECT: { static: true },
   PUBSUB_TOPIC: { static: true },
   DATABASE_URL: { schema: (input) => input ?? '' },
-  JWT_SECRET: { static: true }
+  JWT_SECRET: { static: true },
+  // Optional so the app still starts without them; image uploads fail until all five are set.
+  R2_ACCOUNT_ID: { schema: (input) => input ?? '' },
+  R2_ACCESS_KEY_ID: { schema: (input) => input ?? '' },
+  R2_SECRET_ACCESS_KEY: { schema: (input) => input ?? '' },
+  R2_BUCKET: { schema: (input) => input ?? '' },
+  R2_PUBLIC_URL: { schema: (input) => input ?? '' }
 })

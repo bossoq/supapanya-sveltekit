@@ -76,6 +76,7 @@
     "@vercel/speed-insights": "^2.0.0",
     "@videojs/hlsjs-video": "^10.2.0",
     "@videojs/html": "^10.2.0",
+    "aws4fetch": "^1.0.20",
     "bcryptjs": "^3.0.3",
     "flatpickr": "^4.6.13",
     "google-auth-library": "^11.3.2",
