@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createImageStore, externalizeDataUris, imageKey, missingConfig } from './imageStore.js'
+import {
+  createImageStore,
+  externalizeDataUris,
+  imageKey,
+  missingConfig,
+  normalizePublicUrl
+} from './imageStore.js'
 
 const config = {
   accountId: 'acct',
@@ -22,6 +28,15 @@ describe('missingConfig', () => {
   it('lists empty values', () => {
     expect(missingConfig(config)).toEqual([])
     expect(missingConfig({ ...config, bucket: '' })).toEqual(['bucket'])
+  })
+})
+
+describe('normalizePublicUrl', () => {
+  it('adds https:// when the scheme is missing and strips trailing slashes', () => {
+    expect(normalizePublicUrl('img.example.com')).toBe('https://img.example.com')
+    expect(normalizePublicUrl(' img.example.com/ ')).toBe('https://img.example.com')
+    expect(normalizePublicUrl('https://img.example.com//')).toBe('https://img.example.com')
+    expect(normalizePublicUrl('http://localhost:9000')).toBe('http://localhost:9000')
   })
 })
 

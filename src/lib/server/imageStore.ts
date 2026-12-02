@@ -34,6 +34,12 @@ export const missingConfig = (config: ImageStoreConfig): string[] =>
     .filter(([, value]) => !value)
     .map(([name]) => name)
 
+/** Without a scheme the browser treats the stored URL as relative to the current page. */
+export const normalizePublicUrl = (publicUrl: string): string => {
+  const trimmed = publicUrl.trim().replace(/\/+$/, '')
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
+
 export const createImageStore = (
   config: ImageStoreConfig,
   fetcher: typeof fetch = fetch
@@ -45,7 +51,7 @@ export const createImageStore = (
     region: 'auto'
   })
   const endpoint = `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}`
-  const publicUrl = config.publicUrl.replace(/\/+$/, '')
+  const publicUrl = normalizePublicUrl(config.publicUrl)
 
   return async (data, contentType) => {
     const key = imageKey(data, contentType)
