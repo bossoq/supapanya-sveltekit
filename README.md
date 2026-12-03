@@ -1,5 +1,7 @@
 # Supapanya SvelteKit
 
+[![CI](https://github.com/bossoq/supapanya-sveltekit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bossoq/supapanya-sveltekit/actions/workflows/ci.yml)
+
 A full-stack web application for content management, video streaming, and online classroom delivery.
 
 ## Stack
