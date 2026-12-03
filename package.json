@@ -30,7 +30,7 @@
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/svelte": "^5.4.2",
     "@types/gtag.js": "^0.0.20",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@typescript-eslint/eslint-plugin": "^8.72.1",
     "@typescript-eslint/parser": "^8.72.1",
