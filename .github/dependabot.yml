@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # pnpm dependencies (package.json + pnpm-lock.yaml)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      # Batch minor/patch bumps into one PR; majors still get their own PRs
+      minor-and-patch:
+        update-types: [minor, patch]
+      prisma:
+        patterns: ['prisma', '@prisma/*']
+        update-types: [major]
+      sveltekit:
+        patterns: ['svelte', '@sveltejs/*', 'svelte-check']
+        update-types: [major]
+
+  # GitHub Actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
