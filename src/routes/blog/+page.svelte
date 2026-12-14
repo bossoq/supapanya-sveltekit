@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { bylineName, formatThaiDate } from '#lib/dates.js'
   import { invalidateAll } from '$app/navigation'
   import ModalComponent from '#lib/components/ModalComponent.svelte'
   import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
@@ -34,11 +35,11 @@
   <title>บทความที่น่าสนใจ - สถาบันศุภปัญญาไอ.เค.</title>
 </svelte:head>
 
-<div class="flex flex-col items-center bg-white gap-6 h-[calc(100vh-10.2rem)] pt-4">
+<div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8 pt-4">
   {#if modalViewed}
-    <ModalComponent bind:modalViewed>
-      <h3 class="mb-2 text-lg font-bold text-gray-500">ลบบทความ</h3>
-      <p class="text-md mb-5 font-normal text-gray-500">คุณต้องการลบบทความนี้ใช่หรือไม่?</p>
+    <ModalComponent bind:modalViewed label="ยืนยันการลบบทความ">
+      <h2 class="mb-2 text-lg font-bold text-gray-700">ลบบทความ</h2>
+      <p class="text-md mb-5 font-normal text-gray-600">คุณต้องการลบบทความนี้ใช่หรือไม่?</p>
       <section class="flex flex-row justify-center items-center">
         <button
           type="button"
@@ -99,17 +100,12 @@
               <svg class="aspect-square w-5" fill="currentColor" aria-hidden="true">
                 <use xlink:href="{remixiconUrl}#ri-user-3-fill" />
               </svg>
-              <span>{blog.user.displayName.split(' ')[0] || 'Anonymous'}</span>
-              <span class="mx-1">on</span>
-              <svg class="aspect-square w-5" fill="currentColor" aria-hidden="true">
+              <span>{bylineName(blog.user.displayName)}</span>
+              <svg class="aspect-square w-5 ml-2" fill="currentColor" aria-hidden="true">
                 <use xlink:href="{remixiconUrl}#ri-time-fill" />
               </svg>
-              <span
-                >{new Date(blog.postDate).toLocaleDateString('en-GB', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}</span
+              <time datetime={new Date(blog.postDate).toISOString()}
+                >{formatThaiDate(blog.postDate)}</time
               >
             </div>
             {#if user?.meta.isAdmin}

@@ -26,7 +26,7 @@
   const themeEnabler = false
 
   export let data: LayoutData
-  const userData = data.user
+  $: userData = data.user
   // The packages' /sveltekit entry points import $app/stores, which SvelteKit 3 removed, so this
   // does the same thing with the framework-agnostic entry points
   let speedInsights: ReturnType<typeof injectSpeedInsights> = null
@@ -47,11 +47,18 @@
 </script>
 
 <Head {title} {description} {url} {imageUrl} {gtagId} {cfToken} />
-<div class="{$darkTheme && themeEnabler ? 'dark' : ''} w-full h-screen flex flex-col">
+<a
+  href="#main"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:p-2 focus:rounded"
+  >ข้ามไปยังเนื้อหา</a
+>
+<!-- the document scrolls (no inner scroller), so the browser's own scrolling, find-in-page and
+     scroll restoration work; main grows so the footer sits at the bottom of short pages -->
+<div class="{$darkTheme && themeEnabler ? 'dark' : ''} w-full min-h-dvh flex flex-col">
   <Header {themeIcons} {themeEnabler} {userData} />
-  <main id="main" class="overflow-y-scroll hide-scrollbar">
-    <ToastNotify {toastsList} />
+  <main id="main" class="flex-1 flex flex-col">
     <slot />
   </main>
+  <ToastNotify {toastsList} />
   <Footer />
 </div>

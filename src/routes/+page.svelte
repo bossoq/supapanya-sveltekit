@@ -25,9 +25,9 @@
   <title>สถาบันศุภปัญญาไอ.เค.</title>
 </svelte:head>
 
-<div class="flex flex-col items-center bg-white gap-6 h-screen">
+<div class="flex flex-col items-center bg-white gap-6 flex-1">
   {#if modalViewed}
-    <ModalComponent bind:modalViewed>
+    <ModalComponent bind:modalViewed label="วิดีโอแนะนำสถาบัน">
       <!-- The modal sizes to its content, so the player needs its own width -->
       <div class="w-[min(85vw,960px)]">
         <Player {title} {src} {poster} autoPlay restart />
@@ -61,28 +61,37 @@
   <div class="container flex flex-col justify-center text-gray-800">
     <h2 class="text-2xl md:text-4xl font-semibold">วิดีโอที่น่าสนใจ</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-      <button class="flex flex-col justify-center items-center" onclick={handleVideoModal}>
-        <img
-          src="https://vod.supapanya.com/NewNormal_Promote-FullHD/cover.jpg"
-          alt="New Normal"
-          class="aspect-video object-fill hover:scale-110 transition-all duration-300 ease-in-out"
-        />
+      <button
+        class="group gap-1 flex flex-col justify-center items-center"
+        onclick={handleVideoModal}
+      >
+        <span class="w-full overflow-hidden">
+          <img
+            src="https://vod.supapanya.com/NewNormal_Promote-FullHD/cover.jpg"
+            alt="ภาพปกวิดีโอ New Normal Supapanya"
+            class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
+          />
+        </span>
         <p>New Normal Supapanya</p>
       </button>
-      <a class="flex flex-col justify-center items-center" href="/studytips">
-        <img
-          src="https://vod.supapanya.com/Factorial-ForHLS+Dash/cover.jpg"
-          alt="New Normal"
-          class="aspect-video object-fill hover:scale-110 transition-all duration-300 ease-in-out"
-        />
+      <a class="group gap-1 flex flex-col justify-center items-center" href="/studytips">
+        <span class="w-full overflow-hidden">
+          <img
+            src="https://vod.supapanya.com/Factorial-ForHLS+Dash/cover.jpg"
+            alt="ภาพปกวิดีโอเกร็ดความรู้"
+            class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
+          />
+        </span>
         <p>เกร็ดความรู้</p>
       </a>
-      <a class="flex flex-col justify-center items-center" href="/portfolio">
-        <img
-          src="https://vod.supapanya.com/M4-20-HLSNew/cover.jpg"
-          alt="New Normal"
-          class="aspect-video object-fill hover:scale-110 transition-all duration-300 ease-in-out"
-        />
+      <a class="group gap-1 flex flex-col justify-center items-center" href="/portfolio">
+        <span class="w-full overflow-hidden">
+          <img
+            src="https://vod.supapanya.com/M4-20-HLSNew/cover.jpg"
+            alt="ภาพปกวิดีโอความสำเร็จของนักเรียน"
+            class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
+          />
+        </span>
         <p>ความสำเร็จของเรา</p>
       </a>
     </div>
@@ -91,12 +100,21 @@
     <h2 class="text-2xl md:text-4xl font-semibold">บทความล่าสุด</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
       {#each data.props.posts as { title, link, picture }}
-        <a class="flex flex-col items-center" href="/blog/{link}">
-          <img
-            src={picture}
-            alt={title}
-            class="aspect-video object-fill hover:scale-110 transition-all duration-300 ease-in-out"
-          />
+        <a class="group gap-1 flex flex-col items-center" href="/blog/{link}">
+          <span class="w-full overflow-hidden">
+            {#if picture}
+              <img
+                src={picture}
+                alt=""
+                loading="lazy"
+                class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
+              />
+            {:else}
+              <span class="w-full aspect-video bg-gray-100 flex items-center justify-center">
+                <img src="/images/logo.png" alt="" class="w-1/3 object-contain opacity-60" />
+              </span>
+            {/if}
+          </span>
           <p>{title}</p>
         </a>
       {/each}

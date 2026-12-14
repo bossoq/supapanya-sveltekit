@@ -1,78 +1,60 @@
 <script lang="ts">
-  import { fade } from 'svelte/transition'
   import type { Snippet } from 'svelte'
-  import type { Action } from 'svelte/action'
 
+  // A native <dialog> opened with showModal(): the browser traps focus inside it, closes it on
+  // Escape, hides the page behind it from screen readers and returns focus to the opener.
+  // modalViewed is written back to the parent (bind:modalViewed) when the dialog closes
   let {
+    // eslint-disable-next-line no-useless-assignment
     modalViewed = $bindable(),
+    label,
     children
   }: {
     modalViewed: boolean
+    /** accessible name of the dialog, read out when it opens */
+    label: string
     children: Snippet
   } = $props()
 
-  const handleModalClass = (e: Event, disabled = false) => {
-    e.preventDefault()
-    if (disabled && !modalViewed) {
-      return
-    }
-    if (modalViewed) {
-      modalViewed = false
-    } else {
-      modalViewed = true
-    }
-  }
+  let dialog: HTMLDialogElement
 
-  const clickOutside: Action = (node: HTMLElement & CustomEventInit) => {
-    const handleClick = (e: MouseEvent) => {
-      const elem = e.target as HTMLElement
-      // if (node && !node.contains(elem) && !e.defaultPrevented) {
-      if (node && elem.id === 'baseBg') {
-        node.dispatchEvent(new CustomEvent('clickOutside', node))
-      }
+  $effect(() => {
+    if (!dialog.open) dialog.showModal()
+    return () => {
+      if (dialog.open) dialog.close()
     }
-    $effect(() => {
-      document.addEventListener('click', handleClick, true)
-      return () => document.removeEventListener('click', handleClick, true)
-    })
-  }
+  })
+
+  const close = () => dialog.close()
 </script>
 
-<div
-  class="fixed z-40 inset-0 overflow-y-auto"
-  aria-labelledby="modal-title"
-  role="dialog"
-  aria-modal="true"
-  transition:fade|global
+<!-- a click on the dialog element itself (not its contents) is a click on the backdrop;
+     keyboard users close it with Escape or the close button -->
+<dialog
+  bind:this={dialog}
+  aria-label={label}
+  class="m-auto p-0 rounded-lg shadow-xl bg-white max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] backdrop:bg-gray-500/75"
+  onclose={() => (modalViewed = false)}
+  onclick={(e) => {
+    if (e.target === dialog) close()
+  }}
 >
-  <div class="block items-end justify-center min-h-screen text-center">
-    <div
-      class="flex items-center justify-center w-full h-screen bg-gray-500/75"
-      aria-hidden="true"
-      id="baseBg"
+  <div class="relative px-4 pt-10 pb-4 sm:px-6 sm:pb-6">
+    <button
+      type="button"
+      class="absolute right-2 top-2 p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+      aria-label="ปิด"
+      onclick={close}
     >
-      <!-- <span class="inline-block align-middle h-1/3 md:h-1/5 lg:h-screen" aria-hidden="true"
-        >&#8203;</span
-      > -->
-      <div
-        class="relative flex align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 w-fit h-fit"
-        use:clickOutside
-        onclickOutside={(e) => handleModalClass(e, true)}
-      >
-        <button
-          class="absolute my-2 mx-3 sm:my-3 sm:mx-4 right-0 top-0 cursor-pointer text-black dark:text-white"
-          onclick={handleModalClass}
-        >
-          x
-        </button>
-        <div class="bg-white px-4 pt-2 pb-4 sm:pt-5 sm:p-6 sm:pb-4 dark:bg-slate-800">
-          <div class="flex items-start justify-center">
-            <div class="container mt-3 text-center sm:mt-0 sm:mx-4 sm:text-left dark:text-white">
-              {@render children()}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <svg class="w-4 h-4" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+        />
+      </svg>
+    </button>
+    {@render children()}
   </div>
-</div>
+</dialog>

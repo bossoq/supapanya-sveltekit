@@ -137,7 +137,7 @@
   <title>จัดการ VOD - สถาบันศุภปัญญาไอ.เค.</title>
 </svelte:head>
 
-<div class="flex flex-col items-center bg-white gap-6 min-h-[calc(100vh-10.2rem)] py-8">
+<div class="flex flex-col items-center bg-white gap-6 flex-1 py-8">
   <div class="container flex flex-col gap-4 px-4">
     <h1 class="text-2xl md:text-4xl text-gray-800 font-bold">จัดการ VOD</h1>
 

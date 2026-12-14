@@ -120,7 +120,7 @@
   <title>คอร์สเรียน - สถาบันศุภปัญญาไอ.เค.</title>
 </svelte:head>
 
-<div class="flex flex-col items-center bg-white gap-6 h-[calc(100vh-10.2rem)]">
+<div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8">
   <div class="container flex flex-col">
     <TipTapView bind:content bind:editMode editable={user?.meta.isAdmin} {handleSave} />
   </div>

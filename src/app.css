@@ -8,6 +8,12 @@
   --color-green-light-key: #60ceb0;
 }
 
+/* Centre the container with a side gutter on every page (v4 dropped v3's center/padding options) */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
 @utility hide-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;

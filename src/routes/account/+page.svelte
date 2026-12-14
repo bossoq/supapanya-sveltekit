@@ -12,7 +12,7 @@
   <title>บัญชีของฉัน - สถาบันศุภปัญญาไอ.เค.</title>
 </svelte:head>
 
-<section class="bg-gray-50 flex-1">
+<section class="bg-gray-50 flex-1 flex flex-col">
   <div class="flex flex-col items-center px-6 py-8 mx-auto">
     <div class="w-full bg-white rounded-lg shadow-sm sm:max-w-md p-6 sm:p-8 space-y-4">
       <h1 class="text-xl font-bold text-gray-800 md:text-2xl">บัญชีของฉัน</h1>

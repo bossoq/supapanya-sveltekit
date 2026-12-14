@@ -5,15 +5,27 @@
   let modalViewed = false
 </script>
 
-<div class="flex flex-col items-center bg-white gap-6 h-[calc(100vh-10.2rem)]">
+<svelte:head>
+  <title>ติดต่อเรา - สถาบันศุภปัญญาไอ.เค.</title>
+</svelte:head>
+
+<div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8">
   {#if modalViewed}
-    <ModalComponent bind:modalViewed>
-      <img src="/images/map.jpg" alt="map" class="w-full" loading="eager" />
+    <ModalComponent bind:modalViewed label="แผนที่สถาบัน">
+      <img
+        src="/images/map.jpg"
+        alt="แผนที่การเดินทางมาสถาบันศุภปัญญาไอ.เค."
+        class="w-[min(60rem,calc(100vw-5rem))]"
+      />
     </ModalComponent>
   {/if}
   <div class="container flex flex-col gap-4">
     <section class="flex flex-row items-center justify-center gap-2">
-      <svg class="aspect-square w-32 text-green-light-key" fill="currentColor">
+      <svg
+        class="aspect-square w-16 sm:w-32 shrink-0 text-green-light-key"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <use xlink:href="{remixiconUrl}#ri-facebook-circle-fill" />
       </svg>
       <div class="max-w-xl">
@@ -32,30 +44,46 @@
       </div>
     </section>
     <section class="flex flex-row items-center justify-center gap-2">
-      <svg class="aspect-square w-32 text-green-light-key" fill="currentColor">
+      <svg
+        class="aspect-square w-16 sm:w-32 shrink-0 text-green-light-key"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <use xlink:href="{remixiconUrl}#ri-phone-fill" />
       </svg>
       <div class="max-w-xl">
-        <a href="tel: +6662-225-6359" class="text-2xl font-bold">062 225 6359 (ครูก้อย)</a>
+        <a href="tel:+66622256359" class="text-2xl font-bold">062 225 6359 (ครูก้อย)</a>
       </div>
     </section>
     <section class="flex flex-row items-center justify-center gap-2">
-      <svg class="aspect-square w-32 text-green-light-key" fill="currentColor">
+      <svg
+        class="aspect-square w-16 sm:w-32 shrink-0 text-green-light-key"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <use xlink:href="{remixiconUrl}#ri-road-map-fill" />
       </svg>
       <div class="max-w-xl">
-        <button onclick={() => (modalViewed = true)}>
-          <img src="/images/map.jpg" alt="map" class="h-[20vh]" loading="eager" />
+        <button onclick={() => (modalViewed = true)} aria-label="ดูแผนที่ขนาดใหญ่">
+          <img src="/images/map.jpg" alt="" class="h-[20vh]" />
         </button>
       </div>
     </section>
     <section class="flex flex-row items-center justify-center gap-2">
-      <svg class="aspect-square w-32 text-green-light-key" fill="currentColor">
+      <svg
+        class="aspect-square w-16 sm:w-32 shrink-0 text-green-light-key"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <use xlink:href="{remixiconUrl}#ri-map-pin-2-fill" />
       </svg>
       <div class="max-w-xl">
         <a href="https://goo.gl/maps/gdjEErdsk46xZTpBA" target="_blank" rel="noreferrer">
-          <img src="/images/googlemaps.jpg" alt="map" class="h-[20vh]" loading="eager" />
+          <img
+            src="/images/googlemaps.jpg"
+            alt="เปิดตำแหน่งสถาบันใน Google Maps"
+            class="h-[20vh]"
+          />
         </a>
       </div>
     </section>
