@@ -53,6 +53,9 @@ export const convertVideo = (baseUrl: string, videoType: string): HLSSrc | Video
   }
 }
 
+/** A signed vod URL without its `/_s/<expires>/<sig>` prefix, for keys that must outlive it. */
+export const unsignedVodUrl = (url: string) => url.replace(/\/_s\/\d+\/[\w-]+\//, '/')
+
 export const getPoster = (baseUrl: string): string => {
   return `${baseUrl}/cover.jpg`
 }

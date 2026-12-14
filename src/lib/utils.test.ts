@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { convertVideo, getPoster, pickVideoSrc, type VideoSrc } from './utils'
+import { convertVideo, getPoster, pickVideoSrc, unsignedVodUrl, type VideoSrc } from './utils'
 
 describe('convertVideo', () => {
   describe('MP4', () => {
@@ -100,5 +100,24 @@ describe('pickVideoSrc', () => {
 
   it('does not depend on the order of the sources', () => {
     expect(pickVideoSrc([...sources].reverse(), 390, 3).width).toBe(1280)
+  })
+})
+
+describe('unsignedVodUrl', () => {
+  it('strips the signed prefix and leaves plain URLs alone', () => {
+    expect(
+      unsignedVodUrl(
+        'https://vod.supapanya.com/_s/1797300000/rTka4nr5RFW5372D9HPDrQ/F+x/index.m3u8'
+      )
+    ).toBe('https://vod.supapanya.com/F+x/index.m3u8')
+    expect(unsignedVodUrl('https://vod.supapanya.com/F/index.m3u8')).toBe(
+      'https://vod.supapanya.com/F/index.m3u8'
+    )
+  })
+  it('gives MP4 sources signed with different expiries the same key', () => {
+    const a = convertVideo('https://vod.supapanya.com/_s/1/aa/Clip', 'MP4') as VideoSrc[]
+    const b = convertVideo('https://vod.supapanya.com/_s/2/bb/Clip', 'MP4') as VideoSrc[]
+    expect(unsignedVodUrl(a[0].src)).toBe(unsignedVodUrl(b[0].src))
+    expect(a[0].src.endsWith('/Clip/Clip_1080p.mp4')).toBe(true)
   })
 })
