@@ -13,7 +13,7 @@
   import TableHeader from '@tiptap/extension-table-header'
   import Focus from '@tiptap/extension-focus'
   import BubbleMenu from '@tiptap/extension-bubble-menu'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import { uploadImage } from '#lib/api.js'
 
   export let content: JSONContent = {

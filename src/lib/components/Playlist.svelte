@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import { getPoster } from '#lib/utils.js'
 
   export let videoList: VideoData[] = []

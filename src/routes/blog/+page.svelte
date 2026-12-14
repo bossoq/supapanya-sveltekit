@@ -2,7 +2,7 @@
   import { bylineName, formatThaiDate } from '#lib/dates.js'
   import { invalidateAll } from '$app/navigation'
   import ModalComponent from '#lib/components/ModalComponent.svelte'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import { postJson } from '#lib/api.js'
   import { addToast } from '#lib/store.js'
   import type { PageServerData } from './$types'

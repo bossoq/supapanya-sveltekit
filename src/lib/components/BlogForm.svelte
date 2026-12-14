@@ -15,7 +15,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { beforeNavigate, goto } from '$app/navigation'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import 'flatpickr/dist/flatpickr.css'
   import TipTap from '#lib/components/TipTap.svelte'
   import DatePicker from '#lib/components/DatePicker.svelte'

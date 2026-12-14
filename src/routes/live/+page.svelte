@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import MultiSelect from 'svelte-multiselect'
   import ModalComponent from '#lib/components/ModalComponent.svelte'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import { postJson, requestJson } from '#lib/api.js'
   import { formatElapsed, type StudentOption } from '#lib/conferences.js'
   import { addToast } from '#lib/store.js'

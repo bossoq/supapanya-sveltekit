@@ -1,5 +1,5 @@
 <script lang="ts">
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
 
   const year = new Date().getFullYear()
 </script>

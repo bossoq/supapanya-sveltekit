@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
+import { renderContent } from '#lib/server/renderContent.js'
 import type { PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -31,10 +32,12 @@ export const load: PageServerLoad = async ({ locals, params }) => {
   if (!blog) {
     error(404, 'Not found')
   }
+  const { postContent, ...article } = blog
   return {
     props: {
-      blog: blog
+      blog: article
     },
+    html: renderContent(postContent),
     user: locals.user,
     seo: {
       title: blog.postTitle,
