@@ -3,7 +3,8 @@ import { imageStoreConfigured, uploadImage } from '#lib/server/storage.js'
 import type { RequestHandler } from './$types'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-const MAX_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
+// Vercel rejects request bodies over ~4.5 MB before they reach us, so say so clearly at 4 MB
+const MAX_SIZE_BYTES = 4 * 1024 * 1024
 
 export const POST: RequestHandler = async ({ request, locals }) => {
   const user = locals.user
@@ -21,13 +22,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     )
   }
 
-  const data = await request.formData()
-  if (!data) {
+  let data: FormData
+  try {
+    data = await request.formData()
+  } catch {
     return Response.json({ success: false, message: 'No data provided' }, { status: 400 })
   }
-  const image = data.get('image')?.valueOf() as File | null
-  const imageType = data.get('imageType')?.valueOf() as string | null
-  if (!image || !imageType) {
+  const image = data.get('image')
+  const imageType = data.get('imageType')
+  if (!(image instanceof File) || (imageType !== 'full' && imageType !== 'preview')) {
     return Response.json(
       { success: false, message: 'No image or image type provided' },
       { status: 400 }
@@ -37,7 +40,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     return Response.json({ success: false, message: 'Invalid image type' }, { status: 400 })
   }
   if (image.size > MAX_SIZE_BYTES) {
-    return Response.json({ success: false, message: 'Image exceeds 10 MB limit' }, { status: 400 })
+    return Response.json({ success: false, message: 'Image exceeds 4 MB limit' }, { status: 400 })
   }
   const imageBuffer = Buffer.from(await image.arrayBuffer())
   try {
@@ -54,15 +57,16 @@ const resizeImage = async (data: Buffer, imageType = 'full'): Promise<string> =>
   if (!data) {
     throw new Error('Invalid image')
   }
-  const image = sharp(data)
+  // rotate() applies the EXIF orientation first, so phone photos don't come out sideways, and the
+  // width limit then applies to the upright picture (height follows the aspect ratio)
+  const image = sharp(data).rotate()
   const metadata = await image.metadata()
-  if (metadata.width && metadata.height) {
-    const aspectRatio = metadata.width / metadata.height
-    const newWidth = Math.min(metadata.width, imageType === 'full' ? 2048 : 640)
-    const newHeight = Math.round(newWidth / aspectRatio)
-    const resizedImage = await image.resize(newWidth, newHeight).webp().toBuffer()
-    return uploadImage(resizedImage, 'image/webp')
-  } else {
+  if (!metadata.width || !metadata.height) {
     throw new Error('Invalid image')
   }
+  const resizedImage = await image
+    .resize({ width: imageType === 'full' ? 2048 : 640, withoutEnlargement: true })
+    .webp()
+    .toBuffer()
+  return uploadImage(resizedImage, 'image/webp')
 }

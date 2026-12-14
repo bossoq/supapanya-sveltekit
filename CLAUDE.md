@@ -25,7 +25,9 @@ For DB migrations: `pnpm exec prisma migrate dev`.
 
 ### Authentication
 
-JWT tokens stored in HTTP-only cookies. Token decoding happens in `src/hooks.server.ts`, which populates `event.locals.user` (typed as `UserInfo | undefined` in `src/app.d.ts`). Public paths, user paths, and admin-only paths (`/register`, `/vodedit`, `/vodlist`) are gated in the hook.
+Sessions are HS256 JWTs (`{ uid, pv }`, 7-day `exp`) in the HTTP-only `accessToken` cookie. `src/hooks.server.ts` verifies the token, loads the user from `userTable` on every request and sets `event.locals.user` (typed as `UserInfo | null` in `src/app.d.ts`) from the database row, not the token. A missing or deactivated (`authorised = false`) account, or a password change (`pv` is a hash of the stored password hash, see `src/lib/server/session.ts`), ends the session. The cookie is re-issued when less than half its life remains; a bad token is cleared and the visitor continues anonymously. Cookie options live in `setSessionCookie` / `clearSessionCookie` (`src/lib/server/jwt.ts`).
+
+The hook gates paths: anonymous requests to non-public pages redirect to `/login?redirectTo=<path>`, anonymous `/api/*` requests get a 401 JSON, and admin-only paths (`/register`, `/vodlist`) require `meta.isAdmin`. Logout is a POST form action (`/logout`); a GET only redirects home. Failed logins are throttled in the `loginThrottle` table (`src/lib/server/loginThrottle.ts`). The hook also sets security headers; the CSP is SvelteKit's `csp` option in `vite.config.ts` (nonces, so no inline scripts).
 
 Passwords are hashed with `bcryptjs`. Login/logout live at `/login` and `/logout`. JWT secret comes from env var `JWT_SECRET`.
 
@@ -44,7 +46,7 @@ Env vars needed: `DATABASE_URL`, `DIRECT_URL` (for migrations). App code reads e
 
 Page routes under `src/routes/` follow SvelteKit file conventions (`+page.svelte`, `+page.server.ts`, `+layout.server.ts`). Server-side data loading uses Prisma directly — there is no separate backend service.
 
-API endpoints at `src/routes/api/` handle mutations (blog CRUD, image processing, classroom management). They use `event.locals.user` (populated by `hooks.server.ts`) for auth — do not re-decode the JWT cookie in handlers.
+API endpoints at `src/routes/api/` handle mutations (blog CRUD, image processing, classroom management). They use `event.locals.user` (populated by `hooks.server.ts`) for auth — do not re-decode the JWT cookie in handlers. Parse request bodies with the hand-written parsers in `src/lib/server/validate.ts` and return 400 on bad input; take author/owner ids from `locals.user`, never from the body.
 
 ### Content and Media
 

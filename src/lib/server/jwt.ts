@@ -1,13 +1,25 @@
-import { SignJWT, jwtVerify } from 'jose'
+import type { Cookies } from '@sveltejs/kit'
 import { JWT_SECRET } from '$app/env/private'
+import {
+  SESSION_COOKIE,
+  SESSION_TTL_SECONDS,
+  signSession,
+  verifySession,
+  type SessionClaims
+} from './session.js'
 
 const secret = new TextEncoder().encode(JWT_SECRET)
 
-export const signToken = async (payload: UserInfo) => {
-  return new SignJWT({ ...payload }).setProtectedHeader({ alg: 'HS256', typ: 'JWT' }).sign(secret)
-}
+export const signSessionToken = (uid: number, pv: string) => signSession(secret, uid, pv)
 
-export const verifyToken = async (token: string) => {
-  const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] })
-  return payload as unknown as UserInfo
-}
+export const verifySessionToken = (token: string): Promise<SessionClaims | null> =>
+  verifySession(secret, token)
+
+// One place for the cookie options, used by the hook, login and logout
+const cookieOptions = { httpOnly: true, sameSite: 'lax', path: '/' } as const
+
+export const setSessionCookie = (cookies: Cookies, token: string) =>
+  cookies.set(SESSION_COOKIE, token, { ...cookieOptions, maxAge: SESSION_TTL_SECONDS })
+
+export const clearSessionCookie = (cookies: Cookies) =>
+  cookies.delete(SESSION_COOKIE, cookieOptions)

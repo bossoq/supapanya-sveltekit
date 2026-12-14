@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { browser } from '$app/env'
   import { afterNavigate } from '$app/navigation'
 
   export let title: string
@@ -8,10 +9,21 @@
   export let gtagId: string | null
   export let cfToken: object | null
 
+  // The gtag bootstrap runs here rather than in an inline <script>, which the CSP doesn't allow
+  type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
+  if (browser && gtagId) {
+    const w = window as GtagWindow
+    w.dataLayer = w.dataLayer || []
+    w.gtag ??= function () {
+      // gtag.js expects the arguments object itself, not an array
+      w.dataLayer?.push(arguments)
+    }
+    w.gtag('js', new Date())
+  }
+
   afterNavigate(({ to }) => {
-    // @ts-expect-error gtag is defined in the script below
-    if (typeof gtag !== 'undefined' && gtagId && to) {
-      // @ts-expect-error gtag is defined in the script below
+    const gtag = browser ? (window as GtagWindow).gtag : undefined
+    if (gtag && gtagId && to) {
       gtag('config', gtagId, {
         page_title: document.title,
         page_path: to.url.pathname
@@ -40,13 +52,6 @@
 
   {#if gtagId}
     <script async src="https://www.googletagmanager.com/gtag/js?id={gtagId}"></script>
-    <script>
-      window.dataLayer = window.dataLayer || []
-      function gtag() {
-        dataLayer.push(arguments)
-      }
-      gtag('js', new Date())
-    </script>
   {/if}
   {#if cfToken}
     <script

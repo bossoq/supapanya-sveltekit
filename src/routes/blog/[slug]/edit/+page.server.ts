@@ -1,18 +1,21 @@
 import { error, redirect } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
+import { parseId } from '#lib/server/validate.js'
 import type { PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-  if (!params.slug) {
-    error(404, 'Not found')
-  }
   if (!locals.user) {
-    redirect(302, '/login')
+    redirect(302, `/login?redirectTo=${encodeURIComponent(`/blog/${params.slug}/edit`)}`)
   }
   if (!locals.user.meta.isAdmin) {
     error(403, 'Forbidden')
   }
-  const blog = await prisma.postTable.findUnique({
+  // the edit URL carries the post id, not its slug
+  const id = parseId(params.slug)
+  if (id === null) {
+    error(404, 'Not found')
+  }
+  const blog = await prisma.postTable.findFirst({
     select: {
       id: true,
       postDate: true,
@@ -22,9 +25,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
       postLink: true,
       postPicture: true
     },
-    where: {
-      id: Number(params.slug)
-    }
+    where: { id, postType: 'blog' }
   })
   if (!blog) {
     error(404, 'Not found')

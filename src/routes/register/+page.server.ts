@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import { error, fail, redirect } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
 import type { Actions, PageServerLoad } from './$types'
+import { isUniqueViolation } from '#lib/server/validate.js'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) error(401, 'Unauthorized')
@@ -31,15 +32,21 @@ export const actions = {
     if (existing) return fail(409, { message: 'Username already taken' })
 
     const hashed = await bcrypt.hash(password, 10)
-    await prisma.userTable.create({
-      data: {
-        userLogin: username,
-        displayName,
-        userPassword: hashed,
-        authorised: true,
-        meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live: false }
-      }
-    })
+    try {
+      await prisma.userTable.create({
+        data: {
+          userLogin: username,
+          displayName,
+          userPassword: hashed,
+          authorised: true,
+          meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live: false }
+        }
+      })
+    } catch (e) {
+      // two admins registering the same name at once: the unique index wins
+      if (isUniqueViolation(e)) return fail(409, { message: 'Username already taken' })
+      throw e
+    }
 
     return redirect(302, '/register?success=1')
   }

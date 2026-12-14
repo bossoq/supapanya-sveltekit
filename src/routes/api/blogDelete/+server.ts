@@ -1,4 +1,5 @@
 import { prisma } from '#lib/server/db.js'
+import { badRequest, parseIdInput, readJson } from '#lib/server/validate.js'
 import type { RequestHandler } from './$types'
 
 export const DELETE: RequestHandler = async ({ request, locals }) => {
@@ -10,27 +11,20 @@ export const DELETE: RequestHandler = async ({ request, locals }) => {
     return Response.json({ success: false, message: 'Forbidden' }, { status: 403 })
   }
 
-  const data = await request.json()
-  if (!data) {
-    return Response.json({ success: false, message: 'No data provided' }, { status: 400 })
-  }
-  const { id } = data as { id: number }
-  const blog = await prisma.postTable.update({
+  const parsed = parseIdInput(await readJson(request))
+  if (!parsed.ok) return badRequest(parsed.error)
+
+  // archive, not delete; only blog posts, so a course or review row can't be archived here
+  const { count } = await prisma.postTable.updateMany({
     data: {
       postStatus: 'archived',
       postModified: new Date(),
       modifiedBy: user.id
     },
-    where: {
-      id
-    },
-    select: {
-      postTitle: true
-    }
+    where: { id: parsed.value.id, postType: 'blog' }
   })
-  return Response.json({
-    success: true,
-    message: 'Blog deleted',
-    blog
-  })
+  if (count === 0) {
+    return Response.json({ success: false, message: 'Not found' }, { status: 404 })
+  }
+  return Response.json({ success: true, message: 'Blog deleted' })
 }

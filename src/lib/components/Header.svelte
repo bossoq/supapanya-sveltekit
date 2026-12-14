@@ -124,14 +124,8 @@
     },
     {
       name: 'ออกจากระบบ',
-      type: 'link',
-      link: '/logout',
-      show: !!userData,
-      click: (e: Event) => {
-        e.preventDefault()
-        userData = null
-        window.location.href = '/'
-      }
+      type: 'logout',
+      show: !!userData
     },
     {
       name: 'เข้าสู่ระบบ',
@@ -249,12 +243,7 @@
           class="flex flex-col mt-8 md:flex-row md:items-center md:space-x-2 md:mt-0"
           transition:slide
         >
-          {#snippet menuLink(
-            name: string,
-            link: string | undefined,
-            show: boolean,
-            click: (e: Event) => void = () => {}
-          )}
+          {#snippet menuLink(name: string, link: string | undefined, show: boolean)}
             {#if show}
               <a
                 class="hover:transition-all ease-in-out duration-200 rounded hover:bg-gray-50 p-1 text-gray-800 border-4 border-transparent hover:text-green-light-key hover:border-b-green-light-key focus:bg-gray-50 focus:text-green-light-key focus:border-b-green-light-key whitespace-nowrap {page.url.pathname.includes(
@@ -263,7 +252,6 @@
                   ? 'text-green-light-key border-b-green-light-key'
                   : ''}"
                 data-sveltekit-preload-data="tap"
-                onclick={click}
                 href={link}
               >
                 {name}
@@ -332,9 +320,19 @@
               </button>
             {/if}
           {/snippet}
-          {#each menus as { name, type, id, link, show, click, dropdown }}
-            {#if type === 'link'}
-              {@render menuLink(name, link, show, click)}
+          {#each menus as { name, type, id, link, show, dropdown }}
+            {#if type === 'logout' && show}
+              <!-- a POST form, so a GET of /logout (prefetch, planted link) cannot log anyone out -->
+              <form method="POST" action="/logout">
+                <button
+                  type="submit"
+                  class="hover:transition-all ease-in-out duration-200 rounded hover:bg-gray-50 p-1 text-gray-800 border-4 border-transparent hover:text-green-light-key hover:border-b-green-light-key focus:bg-gray-50 focus:text-green-light-key focus:border-b-green-light-key whitespace-nowrap cursor-pointer"
+                >
+                  {name}
+                </button>
+              </form>
+            {:else if type === 'link'}
+              {@render menuLink(name, link, show)}
             {:else if type === 'dropdown'}
               {@render menuDropdown(name, id, show, dropdown)}
             {/if}

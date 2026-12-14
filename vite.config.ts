@@ -11,7 +11,41 @@ export default defineConfig({
       // Consult https://kit.svelte.dev/docs/integrations#preprocessors
       // for more information about preprocessors
       preprocess: vitePreprocess(),
-      adapter: adapter()
+      adapter: adapter(),
+      // SvelteKit adds a nonce for its own inline scripts; nothing else may run inline
+      csp: {
+        mode: 'auto',
+        directives: {
+          'default-src': ['self'],
+          'script-src': [
+            'self',
+            'https://www.googletagmanager.com',
+            // @vercel/analytics loads its debug script from here in dev
+            'https://va.vercel-scripts.com'
+          ],
+          // Svelte transitions and the editor set inline styles
+          'style-src': ['self', 'unsafe-inline'],
+          // post images can come from any host an article links to (R2, older storage)
+          'img-src': ['self', 'data:', 'blob:', 'https:'],
+          'font-src': ['self', 'data:'],
+          'media-src': ['self', 'blob:', 'https://vod.supapanya.com'],
+          'connect-src': [
+            'self',
+            'https://vod.supapanya.com',
+            'https://*.google-analytics.com',
+            'https://*.analytics.google.com',
+            'https://*.googletagmanager.com',
+            'https://vitals.vercel-insights.com'
+          ],
+          // hls.js runs its transmuxer in a blob: worker
+          'worker-src': ['self', 'blob:'],
+          'frame-src': ['https://www.facebook.com', 'https://www.google.com'],
+          'frame-ancestors': ['none'],
+          'object-src': ['none'],
+          'base-uri': ['self'],
+          'form-action': ['self']
+        }
+      }
     })
   ],
   test: {

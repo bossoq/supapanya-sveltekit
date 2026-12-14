@@ -1,4 +1,5 @@
-import { prisma } from '#lib/server/db.js'
+import { replacePublishedPage } from '#lib/server/pages.js'
+import { badRequest, parseContentInput, readJson } from '#lib/server/validate.js'
 import type { RequestHandler } from './$types'
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -10,32 +11,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     return Response.json({ success: false, message: 'Forbidden' }, { status: 403 })
   }
 
-  const data = await request.json()
-  if (!data) {
-    return Response.json({ success: false, message: 'No data provided' }, { status: 400 })
-  }
-  const payload = data as CourseData
-  await prisma.postTable.updateMany({
-    where: {
-      postType: 'review',
-      postStatus: 'publish'
-    },
-    data: {
-      postStatus: 'archived'
-    }
-  })
-  const review = await prisma.postTable.create({
-    data: {
-      authorId: payload.authorId,
-      postTitle: 'Review',
-      postContent: payload.postContent,
-      postStatus: 'publish',
-      postLink: 'review',
-      postType: 'review'
-    },
-    select: {
-      postContent: true
-    }
-  })
+  const parsed = parseContentInput(await readJson(request))
+  if (!parsed.ok) return badRequest(parsed.error)
+
+  const review = await replacePublishedPage('review', parsed.value.postContent, user.id)
   return Response.json({ success: true, message: 'Review updated', review })
 }
