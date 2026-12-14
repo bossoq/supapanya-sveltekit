@@ -22,7 +22,12 @@
           method="post"
           use:enhance={() => {
             busy = true
-            return async ({ update }) => {
+            return async ({ result, update }) => {
+              // a full page load after signing in, so every layout picks up the new session
+              if (result.type === 'redirect') {
+                window.location.assign(result.location)
+                return
+              }
               await update({ reset: false })
               busy = false
             }

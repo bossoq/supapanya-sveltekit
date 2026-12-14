@@ -56,30 +56,39 @@ export const postJson = <T = Record<string, unknown>>(
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 const MAX_EDGE = 2560
 
-const loadImage = (file: File) =>
+const loadImage = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = reject
-    img.src = URL.createObjectURL(file)
+    img.onerror = () => reject(new Error('image could not be decoded'))
+    img.src = url
   })
 
 /**
  * Shrinks big photos in the browser before upload (the server keeps at most 2048 px anyway and
- * Vercel refuses bodies over ~4.5 MB). Small files go up unchanged.
+ * Vercel refuses bodies over ~4.5 MB). Small files go up unchanged, and so does a file the browser
+ * can't decode (e.g. HEIC outside Safari): the size check after this then reports it.
  */
 const shrink = async (file: File): Promise<Blob> => {
   if (file.size <= MAX_UPLOAD_BYTES || file.type === 'image/gif') return file
-  const img = await loadImage(file)
-  const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(img.naturalWidth * scale)
-  canvas.height = Math.round(img.naturalHeight * scale)
-  canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
-  URL.revokeObjectURL(img.src)
-  return new Promise<Blob>((resolve) =>
-    canvas.toBlob((blob) => resolve(blob ?? file), 'image/jpeg', 0.85)
-  )
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await loadImage(url)
+    const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.naturalWidth * scale)
+    canvas.height = Math.round(img.naturalHeight * scale)
+    const context = canvas.getContext('2d')
+    if (!context) return file
+    context.drawImage(img, 0, 0, canvas.width, canvas.height)
+    return await new Promise<Blob>((resolve) =>
+      canvas.toBlob((blob) => resolve(blob ?? file), 'image/jpeg', 0.85)
+    )
+  } catch {
+    return file
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }
 
 /** Uploads an image and returns its public URL, or null after showing a toast. */

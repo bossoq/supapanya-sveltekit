@@ -22,7 +22,8 @@ export const parseId = (input: unknown): number | null => {
 }
 
 export const SLUG_PATTERN = /^[a-z0-9-]+$/
-// /blog/new is the editor, so a post can't use it as its slug
+// /blog/new is the editor, so a post can't use it as its slug. A post already saved as 'new'
+// (before this rule) can't be reached at /blog/new any more; rename it from its edit page.
 const RESERVED_SLUGS = new Set(['new'])
 export const isSlug = (s: unknown): s is string =>
   typeof s === 'string' &&

@@ -36,9 +36,30 @@ export const userChangeError = (
 }
 
 export const MIN_PASSWORD_LENGTH = 8
+// bcrypt only uses the first 72 bytes; a Thai character takes 3, so check bytes, not characters
+const MAX_PASSWORD_BYTES = 72
 export const passwordError = (password: string | undefined) =>
   !password || password.length < MIN_PASSWORD_LENGTH
     ? `รหัสผ่านต้องมีอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`
-    : password.length > 200
-      ? 'รหัสผ่านยาวเกินไป'
+    : new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES
+      ? 'รหัสผ่านยาวเกินไป (ภาษาอังกฤษไม่เกิน 72 ตัว หรือภาษาไทยไม่เกิน 24 ตัว)'
       : null
+
+/**
+ * Applies a change to the stored meta JSON without dropping keys this app doesn't know about.
+ * Demoting an admin sets role back to 'user' but leaves any other role (e.g. a teacher) alone.
+ */
+export const mergeMeta = (
+  raw: unknown,
+  patch: { live?: boolean; isAdmin?: boolean }
+): Record<string, unknown> => {
+  const meta = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {}
+  const out: Record<string, unknown> = { ...meta }
+  if (patch.live !== undefined) out.live = patch.live
+  if (patch.isAdmin !== undefined) {
+    out.isAdmin = patch.isAdmin
+    if (patch.isAdmin) out.role = 'admin'
+    else if (out.role === 'admin' || typeof out.role !== 'string') out.role = 'user'
+  }
+  return out
+}

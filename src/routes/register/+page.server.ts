@@ -7,14 +7,14 @@ import { passwordError } from '#lib/server/userAdmin.js'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) error(401, 'Unauthorized')
-  if (!locals.user.meta.isAdmin) error(403, 'Forbidden')
+  if (!locals.user.meta.isAdmin) error(403, 'ไม่มีสิทธิ์เข้าถึงหน้านี้')
   return {}
 }
 
 export const actions = {
   default: async ({ locals, request }) => {
     if (!locals.user?.meta.isAdmin) {
-      return fail(403, { message: 'Forbidden' })
+      return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
     }
 
     const data = await request.formData()

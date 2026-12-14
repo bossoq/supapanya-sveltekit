@@ -8,7 +8,7 @@ export const DELETE: RequestHandler = async ({ request, locals }) => {
     return Response.json({ success: false, message: 'Unauthorized' }, { status: 401 })
   }
   if (!user.meta.isAdmin) {
-    return Response.json({ success: false, message: 'Forbidden' }, { status: 403 })
+    return Response.json({ success: false, message: 'ไม่มีสิทธิ์ทำรายการนี้' }, { status: 403 })
   }
 
   const parsed = parseIdInput(await readJson(request))

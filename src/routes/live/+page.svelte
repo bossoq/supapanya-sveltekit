@@ -11,7 +11,7 @@
   let { data }: { data: PageServerData } = $props()
   const user = $derived(data.user)
   const students = $derived(data.students)
-  const hasLive = $derived(user.meta.live)
+  const hasLive = $derived(user.meta.live || user.meta.isAdmin)
 
   // svelte-ignore state_referenced_locally
   let conferences = $state<Conference[]>(data.conferences)

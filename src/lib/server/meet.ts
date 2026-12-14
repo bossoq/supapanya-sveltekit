@@ -50,7 +50,7 @@ export const listActiveConferences = async (auth: JWT): Promise<ActiveConference
 
 /** The running classes this user may join: app-created rooms, and for students only their own. */
 export const visibleConferences = async (user: UserInfo): Promise<Conference[]> => {
-  if (!user.meta.live) return []
+  if (!user.meta.live && !user.meta.isAdmin) return []
   const conferences = await listActiveConferences(createMeetAuth())
   if (conferences.length === 0) return []
   const spaces = await prisma.videoProcess.findMany({

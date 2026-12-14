@@ -9,7 +9,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 
   const studentsQuery = user.meta.isAdmin
     ? prisma.userTable.findMany({
-        where: { authorised: true, meta: { path: ['isAdmin'], equals: false } },
+        // only students with live access can see a class they're invited to
+        where: {
+          authorised: true,
+          AND: [
+            { meta: { path: ['isAdmin'], equals: false } },
+            { meta: { path: ['live'], equals: true } }
+          ]
+        },
         orderBy: { displayName: 'asc' },
         select: { id: true, displayName: true }
       })

@@ -9,7 +9,7 @@
   const users = $derived(
     data.users.filter((u) => {
       const q = filter.trim().toLowerCase()
-      return !q || u.displayName.toLowerCase().includes(q) || u.userLogin.includes(q)
+      return !q || u.displayName.toLowerCase().includes(q) || u.userLogin.toLowerCase().includes(q)
     })
   )
 

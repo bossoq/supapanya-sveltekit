@@ -42,7 +42,13 @@
   // Unsaved-changes tracking. The editor normalises the document once when it starts, so its
   // first reported content is the baseline rather than the raw JSON from the database.
   const fieldsOf = (b: BlogDraft) =>
-    JSON.stringify([b.postTitle, b.postLink, b.postDate?.getTime(), b.postExcerpt, b.postPicture])
+    JSON.stringify([
+      b.postTitle,
+      b.postLink,
+      b.postDate?.getTime(),
+      b.postExcerpt ?? '',
+      b.postPicture ?? ''
+    ])
   // svelte-ignore state_referenced_locally
   let savedFields = $state(fieldsOf(blog))
   let savedContent = $state<string | null>(null)
