@@ -22,7 +22,7 @@ For DB migrations: `pnpm exec prisma migrate dev`.
 Migration quirks:
 
 - A fresh database: `0_init` already creates `videoAccess`, so `prisma migrate deploy` fails on `1_add_video_access_table`. Run `prisma migrate resolve --rolled-back 1_add_video_access_table`, `prisma migrate resolve --applied 1_add_video_access_table`, then `prisma migrate deploy` again.
-- Production (Supabase): the original tables are owned by `postgres`, not the `prisma` role the app connects as, so a migration that alters them (indexes, column changes) fails with `must be owner of table`. Run those statements as `postgres` in the Supabase SQL editor, then `prisma migrate resolve --applied <name>`. Check for this before `migrate deploy`: a failed run leaves the migration half-applied.
+- Production (Supabase): every table in `public` is owned by the `prisma` role (transferred from `postgres` on 2026-12-15), so `prisma migrate deploy` with `DIRECT_URL` as the `prisma` user can alter them. `anon`/`authenticated` have no grants on app tables (the app doesn't use the Data API); keep it that way for new tables.
 
 ## Architecture
 
