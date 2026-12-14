@@ -29,7 +29,7 @@
   {#if modalViewed}
     <ModalComponent bind:modalViewed label="วิดีโอแนะนำสถาบัน">
       <!-- The modal sizes to its content, so the player needs its own width -->
-      <div class="w-[min(85vw,960px)]">
+      <div class="w-[min(960px,calc(100vw-5rem))]">
         <Player {title} {src} {poster} autoPlay restart />
       </div>
     </ModalComponent>

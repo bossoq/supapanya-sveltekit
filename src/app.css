@@ -47,6 +47,8 @@
     /* The build lowers light-dark() (used by svelte-multiselect) to variables that are only
        defined where color-scheme is set; without it those colors are dropped */
     color-scheme: light;
+    /* the sticky header covers the top of the page; keep #anchors (skip link, headings) below it */
+    scroll-padding-top: 7rem;
   }
 
   /* Tailwind v4 no longer gives buttons a pointer cursor; keep v3's behaviour */

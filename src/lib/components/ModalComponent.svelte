@@ -26,6 +26,9 @@
   })
 
   const close = () => dialog.close()
+  // a text selection dragged out of the dialog ends with a click on the backdrop; only a press
+  // that also started there closes it
+  let pressedBackdrop = false
 </script>
 
 <!-- a click on the dialog element itself (not its contents) is a click on the backdrop;
@@ -35,8 +38,9 @@
   aria-label={label}
   class="m-auto p-0 rounded-lg shadow-xl bg-white max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] backdrop:bg-gray-500/75"
   onclose={() => (modalViewed = false)}
+  onmousedown={(e) => (pressedBackdrop = e.target === dialog)}
   onclick={(e) => {
-    if (e.target === dialog) close()
+    if (e.target === dialog && pressedBackdrop) close()
   }}
 >
   <div class="relative px-4 pt-10 pb-4 sm:px-6 sm:pb-6">

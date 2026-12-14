@@ -15,6 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     }
   })
   return {
+    seo: { title: 'รีวิว' },
     props: {
       review: review?.postContent
     },

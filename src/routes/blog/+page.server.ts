@@ -25,6 +25,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     }
   })
   return {
+    seo: { title: 'บทความที่น่าสนใจ' },
     props: {
       blogs: blogs.map((blog) => ({
         ...blog,

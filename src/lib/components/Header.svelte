@@ -76,9 +76,23 @@
     openDropdown = null
   })
 
-  // exact match for the page itself, prefix match for its sub-pages ("/blog" for "/blog/x")
-  const isActive = (link: string) =>
+  // the current page is the longest menu link that is the path or a prefix of it ("/blog" on
+  // "/blog/x", but "/blog/new" rather than "/blog" on the editor)
+  const matches = (link: string) =>
     page.url.pathname === link || page.url.pathname.startsWith(link + '/')
+  const currentLink = $derived(
+    items
+      .flatMap((item) =>
+        item.type === 'link'
+          ? [item.link]
+          : item.type === 'dropdown'
+            ? item.links.map((l) => l.link)
+            : []
+      )
+      .filter(matches)
+      .sort((a, b) => b.length - a.length)[0] ?? null
+  )
+  const isActive = (link: string) => link === currentLink
   const groupActive = (links: Link[]) => links.some(({ link }) => isActive(link))
 
   const toggle = (id: string) => (openDropdown = openDropdown === id ? null : id)
@@ -86,7 +100,8 @@
   // Escape closes the open dropdown (focus back on its button), then the mobile menu (focus back
   // on the hamburger); a click elsewhere closes the dropdown
   const onKeydown = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape') return
+    // an open <dialog> handles its own Escape, and the header is inert behind it
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
     if (openDropdown) {
       const id = openDropdown
       openDropdown = null
@@ -99,10 +114,17 @@
   const onDocumentClick = (e: MouseEvent) => {
     if (openDropdown && !(e.target as Element).closest('[data-dropdown]')) openDropdown = null
   }
+  // tabbing out of an open dropdown closes it
+  const onDropdownFocusOut = (e: FocusEvent) => {
+    const next = e.relatedTarget as Node | null
+    if (next && !(e.currentTarget as Element).contains(next)) openDropdown = null
+  }
 
+  // one color class per state, so the result doesn't depend on Tailwind's class order
   const itemClass =
-    'block w-full text-left md:w-auto transition-colors rounded p-1 text-gray-800 border-4 border-transparent hover:bg-gray-50 hover:text-green-light-key hover:border-b-green-light-key focus-visible:bg-gray-50 focus-visible:text-green-light-key whitespace-nowrap'
-  const activeClass = 'text-green-light-key border-b-green-light-key'
+    'w-full text-left md:w-auto transition-colors rounded p-1 border-4 border-transparent hover:bg-gray-50 hover:text-green-light-key hover:border-b-green-light-key focus-visible:bg-gray-50 focus-visible:text-green-light-key whitespace-nowrap'
+  const stateClass = (active: boolean) =>
+    active ? 'text-green-light-key border-b-green-light-key' : 'text-gray-800'
   const itemKey = (item: Item) =>
     item.type === 'dropdown' ? item.id : item.type === 'link' ? item.link : 'logout'
 </script>
@@ -194,14 +216,14 @@
         id="main-menu"
         class="{menuOpen
           ? 'flex'
-          : 'hidden'} md:flex flex-col mt-4 md:mt-0 md:flex-row md:items-center md:space-x-2"
+          : 'hidden'} md:flex flex-col mt-4 md:mt-0 md:flex-row md:items-center md:space-x-2 max-h-[calc(100dvh-7rem)] overflow-y-auto md:max-h-none md:overflow-visible"
       >
         {#each items as item (itemKey(item))}
           {#if item.type === 'link'}
             <li>
               <a
                 href={item.link}
-                class="{itemClass} {isActive(item.link) ? activeClass : ''}"
+                class="{itemClass} block {stateClass(isActive(item.link))}"
                 aria-current={isActive(item.link) ? 'page' : undefined}
               >
                 {item.name}
@@ -209,13 +231,13 @@
             </li>
           {:else if item.type === 'dropdown'}
             {@const open = openDropdown === item.id}
-            <li class="relative" data-dropdown>
+            <li class="relative" data-dropdown onfocusout={onDropdownFocusOut}>
               <button
                 type="button"
                 id="menu-button-{item.id}"
-                class="{itemClass} flex items-center justify-between {groupActive(item.links)
-                  ? activeClass
-                  : ''}"
+                class="{itemClass} flex items-center justify-between {stateClass(
+                  groupActive(item.links)
+                )}"
                 aria-expanded={open}
                 aria-controls="menu-{item.id}"
                 onclick={() => toggle(item.id)}
@@ -244,7 +266,7 @@
                   <li>
                     <a
                       href={link}
-                      class="{itemClass} md:px-3 {isActive(link) ? activeClass : ''}"
+                      class="{itemClass} block md:px-3 {stateClass(isActive(link))}"
                       aria-current={isActive(link) ? 'page' : undefined}
                     >
                       {name}
@@ -257,7 +279,9 @@
             <li>
               <!-- a POST form, so a GET of /logout (prefetch, planted link) cannot log anyone out -->
               <form method="POST" action="/logout">
-                <button type="submit" class={itemClass}>ออกจากระบบ</button>
+                <button type="submit" class="{itemClass} block {stateClass(false)}"
+                  >ออกจากระบบ</button
+                >
               </form>
             </li>
           {/if}

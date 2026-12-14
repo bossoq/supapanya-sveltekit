@@ -3,20 +3,36 @@
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
 
-  export let title: string
-  export let description: string
-  export let url: string
-  export let imageUrl: string
-  export let gtagId: string | null
-  export let cfToken: object | null
+  let {
+    title,
+    description,
+    url,
+    imageUrl,
+    gtagId,
+    cfToken
+  }: {
+    title: string
+    description: string
+    url: string
+    imageUrl: string
+    gtagId: string | null
+    cfToken: object | null
+  } = $props()
 
-  // pages describe themselves for search and link previews by returning `seo` from their load
-  $: seo = (page.data.seo ?? {}) as App.Seo
-  $: pageTitle = seo.title ? `${seo.title} - ${title}` : title
-  $: canonical = seo.canonical ?? `${url}${page.url.pathname === '/' ? '' : page.url.pathname}`
+  // pages describe themselves for search and link previews by returning `seo` from their load;
+  // $derived (not $:) so these follow client-side navigation
+  const seo = $derived((page.data.seo ?? {}) as App.Seo)
+  const pageTitle = $derived(seo.title ? `${seo.title} - ${title}` : title)
+  const canonical = $derived(
+    seo.canonical ?? `${url}${page.url.pathname === '/' ? '' : page.url.pathname}`
+  )
+  // link previews (Facebook, LINE) ignore relative image URLs
+  const image = $derived(seo.image ? new URL(seo.image, url).href : imageUrl)
 
   // The gtag bootstrap runs here rather than in an inline <script>, which the CSP doesn't allow
   type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
+  // the gtag bootstrap runs once; gtagId is fixed for the life of the app
+  // svelte-ignore state_referenced_locally
   if (browser && gtagId) {
     const w = window as GtagWindow
     w.dataLayer = w.dataLayer || []
@@ -39,7 +55,7 @@
 </script>
 
 <svelte:head>
-  <!-- a page's own <title> replaces this one (Svelte keeps the last) -->
+  <!-- members-only pages set their own <title>, which replaces this one (Svelte keeps the last) -->
   <title>{pageTitle}</title>
 
   <meta name="description" content={seo.description ?? description} />
@@ -53,8 +69,8 @@
   <meta name="twitter:title" content={pageTitle} />
   <meta name="twitter:description" content={seo.description ?? description} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:image" content={seo.image ?? imageUrl} />
-  <meta name="twitter:image" content={seo.image ?? imageUrl} />
+  <meta property="og:image" content={image} />
+  <meta name="twitter:image" content={image} />
   {#if seo.publishedTime}
     <meta property="article:published_time" content={seo.publishedTime} />
   {/if}

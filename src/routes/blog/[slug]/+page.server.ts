@@ -42,7 +42,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
       image: blog.postPicture || undefined,
       type: 'article',
       publishedTime: blog.postDate.toISOString(),
-      canonical: `https://supapanya.com/blog/${params.slug}`
+      canonical: `https://supapanya.com/blog/${encodeURIComponent(params.slug)}`
     } satisfies App.Seo
   }
 }

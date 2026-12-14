@@ -6,10 +6,6 @@
   let videoList = data.props.videos
 </script>
 
-<svelte:head>
-  <title>เกร็ดความรู้ - สถาบันศุภปัญญาไอ.เค.</title>
-</svelte:head>
-
 <div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8">
   <div class="container flex flex-col">
     <h1 class="text-2xl md:text-4xl text-gray-800 font-bold py-2">เกร็ดความรู้</h1>

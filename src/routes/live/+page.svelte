@@ -115,7 +115,10 @@
         >
           <h2 class="text-2xl md:text-3xl text-gray-800 font-bold py-2">สร้างห้องเรียนใหม่</h2>
           <label for="className" class="text-lg text-gray-800">ชื่อห้องเรียน</label>
+          <!-- showModal() focuses the first field rather than the close button -->
+          <!-- svelte-ignore a11y_autofocus -->
           <input
+            autofocus
             type="text"
             id="className"
             name="className"

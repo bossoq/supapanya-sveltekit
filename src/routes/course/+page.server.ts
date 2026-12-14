@@ -15,6 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     }
   })
   return {
+    seo: { title: 'คอร์สเรียน' },
     props: {
       course: course?.postContent
     },

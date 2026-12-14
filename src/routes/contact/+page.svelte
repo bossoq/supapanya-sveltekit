@@ -5,10 +5,6 @@
   let modalViewed = false
 </script>
 
-<svelte:head>
-  <title>ติดต่อเรา - สถาบันศุภปัญญาไอ.เค.</title>
-</svelte:head>
-
 <div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8">
   {#if modalViewed}
     <ModalComponent bind:modalViewed label="แผนที่สถาบัน">

@@ -31,10 +31,6 @@
   }
 </script>
 
-<svelte:head>
-  <title>บทความที่น่าสนใจ - สถาบันศุภปัญญาไอ.เค.</title>
-</svelte:head>
-
 <div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8 pt-4">
   {#if modalViewed}
     <ModalComponent bind:modalViewed label="ยืนยันการลบบทความ">
