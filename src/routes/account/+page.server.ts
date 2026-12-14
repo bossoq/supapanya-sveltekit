@@ -27,7 +27,13 @@ export const actions = {
     if (problem) return fail(400, { message: problem })
     if (next !== confirm) return fail(400, { message: 'รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน' })
 
-    const keys = [{ key: `account:${locals.user.id}`, limit: MAX_CURRENT_PASSWORD_FAILURES }]
+    const keys = [
+      {
+        key: `account:${locals.user.id}`,
+        limit: MAX_CURRENT_PASSWORD_FAILURES,
+        clearOnSuccess: true
+      }
+    ]
     if (!(await reserveAttempt(prisma, keys)).allowed) {
       return fail(429, { message: 'ลองรหัสผ่านผิดหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองใหม่' })
     }
