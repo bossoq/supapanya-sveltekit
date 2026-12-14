@@ -4,7 +4,7 @@
   import ModalComponent from '#lib/components/ModalComponent.svelte'
   import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
   import { postJson, requestJson } from '#lib/api.js'
-  import { formatElapsed } from '#lib/conferences.js'
+  import { formatElapsed, type StudentOption } from '#lib/conferences.js'
   import { addToast } from '#lib/store.js'
   import type { PageServerData } from './$types'
 
@@ -21,7 +21,7 @@
   let now = $state(Date.now())
 
   let modalViewed = $state(false)
-  let selected = $state<string[]>([])
+  let selected = $state<StudentOption[]>([])
   let className = $state('')
   let isCreating = $state(false)
   let meetingUri = $state('')
@@ -44,12 +44,34 @@
     }
   }
 
+  const REFRESH_MS = 30 * 1000
+  let lastRefreshed = Date.now()
+
+  const poll = () => {
+    lastRefreshed = Date.now()
+    refreshData()
+  }
+
   onMount(() => {
-    const refresh = setInterval(refreshData, 30 * 1000)
+    // poll only while the tab is visible; catch up at once when it comes back after a pause
+    let refresh: ReturnType<typeof setInterval> | undefined
+    const start = () => (refresh ??= setInterval(poll, REFRESH_MS))
+    const stop = () => {
+      clearInterval(refresh)
+      refresh = undefined
+    }
+    const onVisibilityChange = () => {
+      if (document.hidden) return stop()
+      if (Date.now() - lastRefreshed >= REFRESH_MS) poll()
+      start()
+    }
+    if (!document.hidden) start()
+    document.addEventListener('visibilitychange', onVisibilityChange)
     const clock = setInterval(() => (now = Date.now()), 1000)
     return () => {
-      clearInterval(refresh)
+      stop()
       clearInterval(clock)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   })
 
@@ -60,9 +82,7 @@
 
   const handleCreateClass = async (e: SubmitEvent) => {
     e.preventDefault()
-    const participants = students
-      .filter((student) => selected.includes(student.displayName))
-      .map((student) => student.id)
+    const participants = selected.map((student) => student.value)
     if (className.trim() === '') return addToast('กรุณากรอกชื่อห้องเรียน', 'error')
     if (participants.length === 0) return addToast('กรุณาเลือกนักเรียน', 'error')
     isCreating = true
@@ -131,7 +151,7 @@
           <span class="text-lg text-gray-800">เลือกนักเรียน</span>
           <MultiSelect
             autocomplete="on"
-            options={students.map((student) => student.displayName)}
+            options={students}
             placeholder="เลือกนักเรียน"
             bind:selected
             disabled={isCreating}
