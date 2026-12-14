@@ -17,6 +17,31 @@
     modalViewed = true
     blogIdDelete = id
   }
+  // a new link per archived post, used only when its old one is taken
+  let restoreLinks: Record<number, string> = {}
+  let restoring: number | null = null
+  const handleRestore = async (post: (typeof props.archived)[number]) => {
+    const postLink = post.linkTaken ? (restoreLinks[post.id] ?? '').trim() : undefined
+    if (post.linkTaken && !postLink) return addToast('กรุณากรอกลิงก์ใหม่', 'error')
+    restoring = post.id
+    try {
+      const result = await postJson('/api/blogRestore', { id: post.id, postLink })
+      if (result.ok) {
+        await invalidateAll()
+        addToast('กู้คืนบทความสำเร็จ')
+      } else if (result.status === 409) {
+        addToast('ลิงก์นี้ถูกใช้แล้ว กรุณาใช้ลิงก์อื่น', 'error')
+        await invalidateAll()
+      } else if (result.status === 400) {
+        addToast('ลิงก์ไม่ถูกต้อง ใช้ได้เฉพาะ a-z, 0-9 และ -', 'error')
+      } else if (!result.handled) {
+        addToast('กู้คืนบทความไม่สำเร็จ', 'error')
+      }
+    } finally {
+      restoring = null
+    }
+  }
+
   const handleDeleteConfirm = async () => {
     const id = blogIdDelete
     modalViewed = false
@@ -137,5 +162,46 @@
         </article>
       {/each}
     </section>
+    {#if user?.meta.isAdmin && props.archived.length > 0}
+      <details class="mt-10 rounded-lg border border-gray-200 p-4 text-gray-800">
+        <summary class="cursor-pointer font-semibold">
+          บทความที่ลบแล้ว ({props.archived.length})
+        </summary>
+        <ul class="mt-4 flex flex-col divide-y divide-gray-200">
+          {#each props.archived as post (post.id)}
+            <li class="flex flex-col md:flex-row md:items-center gap-2 py-3">
+              <div class="flex-1">
+                <p class="font-medium">{post.postTitle}</p>
+                <p class="text-sm text-gray-500">
+                  /blog/{post.postLink} · ลบเมื่อ {formatThaiDate(post.deletedAt)}
+                </p>
+                {#if post.linkTaken}
+                  <label class="mt-2 flex flex-col gap-1 text-sm text-amber-700">
+                    ลิงก์เดิมถูกบทความอื่นใช้แล้ว กรอกลิงก์ใหม่เพื่อกู้คืน
+                    <input
+                      type="text"
+                      class="w-full md:w-80 rounded-lg border border-gray-300 p-2 text-gray-800"
+                      placeholder="{post.postLink}-2"
+                      pattern="[a-z0-9\-]+"
+                      maxlength="200"
+                      bind:value={restoreLinks[post.id]}
+                    />
+                  </label>
+                {/if}
+              </div>
+              <button
+                type="button"
+                class="self-start md:self-center rounded-lg bg-teal-500 px-3 py-2 text-white hover:bg-teal-700 disabled:opacity-60 disabled:cursor-wait"
+                disabled={restoring !== null}
+                aria-label="กู้คืนบทความ {post.postTitle}"
+                onclick={() => handleRestore(post)}
+              >
+                {restoring === post.id ? 'กำลังกู้คืน...' : 'กู้คืน'}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
   </div>
 </div>
