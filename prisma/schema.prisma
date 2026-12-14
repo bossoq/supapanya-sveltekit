@@ -25,7 +25,7 @@ model postTable {
 
 model userTable {
   id                       BigInt         @id(map: "userTable1_pkey") @default(autoincrement())
-  userLogin                String
+  userLogin                String         @unique
   userPassword             String
   displayName              String
   meta                     Json           @db.Json
@@ -68,4 +68,11 @@ model videoProcess {
   teacherId    BigInt    @default(1)
   teacher      userTable @relation(fields: [teacherId], references: [id], onDelete: SetDefault)
   className    String
+}
+
+// Failed-login counters (src/lib/server/loginThrottle.ts)
+model loginThrottle {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime @db.Timestamptz(6)
 }

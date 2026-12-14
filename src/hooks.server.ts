@@ -1,68 +1,77 @@
 import { redirect } from '@sveltejs/kit'
 import type { Handle } from '@sveltejs/kit/hooks'
-import { verifyToken } from '#lib/server/jwt.js'
+import { sequence } from '@sveltejs/kit/hooks'
+import { prisma } from '#lib/server/db.js'
+import {
+  clearSessionCookie,
+  setSessionCookie,
+  signSessionToken,
+  verifySessionToken
+} from '#lib/server/jwt.js'
+import { needsRefresh, SESSION_COOKIE, sessionUser } from '#lib/server/session.js'
+import { decideAccess } from '#lib/server/access.js'
 
-const publicPaths = [
-  '/',
-  '/blog',
-  '/login',
-  '/logout',
-  '/contact',
-  '/course',
-  '/portfolio',
-  '/review',
-  '/sitemap.xml',
-  '/studytips'
-]
-const adminPaths = ['/register', '/vodedit', '/vodlist']
+const select = {
+  id: true,
+  userLogin: true,
+  displayName: true,
+  meta: true,
+  authorised: true,
+  userPassword: true
+} as const
 
-const isPathAllowed = (path: string) => {
-  return publicPaths.some(
-    (publicPath) => path === publicPath || (publicPath !== '/' && path.startsWith(publicPath + '/'))
-  )
+// event.url has SvelteKit's /__data.json suffix stripped, so client-side navigations are checked
+// against the page path, not the data request path
+const gate: Handle = ({ event, resolve }) => {
+  const access = decideAccess(event.url.pathname, event.url.search, event.locals.user)
+  if (access.action === 'unauthorized') {
+    return Response.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+  }
+  if (access.action === 'redirect') redirect(302, access.location)
+  return resolve(event)
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
-  let user: string | null = null
-  let role: string | null = null
-  let decrypted: UserInfo | null = null
-  if (event.cookies.get('accessToken') !== undefined && event.cookies.get('accessToken') !== null) {
-    const accessToken = event.cookies.get('accessToken')
-    if (accessToken) {
-      try {
-        decrypted = await verifyToken(accessToken)
-        user = decrypted.userLogin
-        role = decrypted.meta.role
-      } catch (_e) {
-        event.cookies.set('accessToken', '', {
-          httpOnly: true,
-          sameSite: 'lax',
-          maxAge: 0,
-          path: '/'
-        })
-        redirect(302, '/')
+const session: Handle = async ({ event, resolve }) => {
+  event.locals.user = null
+  const token = event.cookies.get(SESSION_COOKIE)
+  if (token) {
+    const claims = await verifySessionToken(token)
+    let row
+    try {
+      row = claims ? await prisma.userTable.findUnique({ where: { id: claims.uid }, select }) : null
+    } catch (e) {
+      // database unreachable: serve this request as anonymous but keep the cookie
+      console.error('session lookup failed', e)
+      return gate({ event, resolve })
+    }
+    const user = claims ? sessionUser(claims, row) : null
+    if (claims && user) {
+      event.locals.user = user
+      if (needsRefresh(claims)) {
+        setSessionCookie(event.cookies, await signSessionToken(user.id, claims.pv))
       }
+    } else {
+      // bad, expired or revoked token: drop it and carry on as an anonymous visitor
+      clearSessionCookie(event.cookies)
     }
   }
-  // event.url has SvelteKit's /__data.json suffix stripped, so client-side navigations are
-  // checked against the page path, not the data request path
-  const url = event.url
-
-  if (!user && !isPathAllowed(url.pathname)) {
-    return redirect(302, '/login')
-  }
-  if (
-    role === 'user' &&
-    (adminPaths.includes(url.pathname) ||
-      adminPaths.some((adminPath) => url.pathname.startsWith(adminPath)))
-  ) {
-    return redirect(302, '/')
-  }
-  if (user && role) {
-    event.locals.user = decrypted
-    if (url.pathname === '/login') {
-      return redirect(302, '/')
-    }
-  }
-  return await resolve(event)
+  return gate({ event, resolve })
 }
+
+const securityHeaders: Handle = async ({ event, resolve }) => {
+  const response = await resolve(event)
+  try {
+    response.headers.set('X-Content-Type-Options', 'nosniff')
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.set('X-Frame-Options', 'DENY')
+    response.headers.set(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+    )
+  } catch {
+    // some responses (e.g. a proxied fetch) have immutable headers; leave those alone
+  }
+  return response
+}
+
+export const handle = sequence(securityHeaders, session)

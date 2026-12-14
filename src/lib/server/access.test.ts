@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { decideAccess, decodePath } from './access.js'
+
+const student = { meta: { isAdmin: false, role: 'user', live: true } }
+const admin = { meta: { isAdmin: true, role: 'admin', live: true } }
+
+describe('decideAccess', () => {
+  it.each(['/', '/blog', '/blog/my-post', '/login', '/sitemap.xml', '/contact'])(
+    'lets anyone see %s',
+    (path) => expect(decideAccess(path, '', null)).toEqual({ action: 'allow' })
+  )
+
+  it('sends anonymous visitors of private pages to login, keeping the path and query', () => {
+    expect(decideAccess('/vod', '?x=1', null)).toEqual({
+      action: 'redirect',
+      location: '/login?redirectTo=%2Fvod%3Fx%3D1'
+    })
+  })
+
+  it('does not treat lookalike prefixes as public', () => {
+    expect(decideAccess('/blogger', '', null).action).toBe('redirect')
+    expect(decideAccess('/loginx', '', null).action).toBe('redirect')
+  })
+
+  it('answers anonymous API calls with 401 instead of a redirect', () => {
+    expect(decideAccess('/api/blogUpdate', '', null)).toEqual({ action: 'unauthorized' })
+    expect(decideAccess('/api', '', null)).toEqual({ action: 'unauthorized' })
+  })
+
+  it('keeps students out of admin pages, including encoded and nested paths', () => {
+    for (const path of ['/register', '/vodlist', '/vodlist/x', '/%72egister']) {
+      expect(decideAccess(path, '', student)).toEqual({ action: 'redirect', location: '/' })
+    }
+    expect(decideAccess('/register', '', admin)).toEqual({ action: 'allow' })
+  })
+
+  it('sends logged-in users away from the login page', () => {
+    expect(decideAccess('/login', '', student)).toEqual({ action: 'redirect', location: '/' })
+  })
+
+  it('lets logged-in users through to private pages', () => {
+    expect(decideAccess('/vod', '', student)).toEqual({ action: 'allow' })
+  })
+})
+
+describe('decodePath', () => {
+  it('decodes like the router but keeps %25', () => {
+    expect(decodePath('/%72egister')).toBe('/register')
+    expect(decodePath('/a%25b')).toBe('/a%25b')
+    expect(decodePath('/%E0%A4%A')).toBe('/%E0%A4%A')
+  })
+})

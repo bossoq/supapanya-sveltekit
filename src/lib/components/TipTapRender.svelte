@@ -33,14 +33,25 @@
 
   // Serialize with zeed-dom (as @tiptap/html v2 did) so SSR and the browser produce the same HTML
   // without a full DOM implementation on the server
+  // A post that doesn't fit the schema (an unknown node type, say) shows a notice instead of
+  // failing the whole page
   const generateHTML = (doc: JSONContent, extensions: Extensions) => {
-    const schema = getSchema(extensions)
-    const fragment = DOMSerializer.fromSchema(schema).serializeFragment(
-      Node.fromJSON(schema, doc).content,
-      { document: createHTMLDocument() as unknown as Document }
-    ) as unknown as ReturnType<typeof createHTMLDocument>
-    return fragment.render()
+    try {
+      const schema = getSchema(extensions)
+      const fragment = DOMSerializer.fromSchema(schema).serializeFragment(
+        Node.fromJSON(schema, doc).content,
+        { document: createHTMLDocument() as unknown as Document }
+      ) as unknown as ReturnType<typeof createHTMLDocument>
+      return fragment.render()
+    } catch (e) {
+      console.error('TipTapRender: cannot render content', e)
+      return '<p class="w-full text-lg py-2 text-gray-500">ไม่สามารถแสดงเนื้อหานี้ได้</p>'
+    }
   }
+
+  // only ratios such as "16/9" become a class; anything else in the attribute is dropped
+  const aspectClass = (aspect: unknown) =>
+    typeof aspect === 'string' && /^\d{1,4}\/\d{1,4}$/.test(aspect) ? `aspect-[${aspect}]` : ''
 </script>
 
 <div class="w-full text-gray-800">
@@ -125,9 +136,13 @@
         }
       },
       renderHTML({ node, HTMLAttributes }) {
-        const apsect = node.attrs.aspect ? `aspect-[${node.attrs.aspect}]` : ''
-        HTMLAttributes.class = HTMLAttributes.class ? `${HTMLAttributes.class} ${apsect}` : apsect
-        return ['img', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
+        const { aspect: _aspect, ...attrs } = HTMLAttributes
+        return [
+          'img',
+          mergeAttributes(this.options.HTMLAttributes, attrs, {
+            class: aspectClass(node.attrs.aspect)
+          })
+        ]
       }
     }).configure({
       allowBase64: true,

@@ -7,7 +7,7 @@ import type { PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) {
-    return redirect(301, '/login')
+    return redirect(302, '/login?redirectTo=%2Flive')
   }
   const userId = locals.user.id
   const isAdmin = locals.user.meta.isAdmin
@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     }
   }
   if (!userId) {
-    return redirect(301, '/login')
+    return redirect(302, '/login?redirectTo=%2Flive')
   }
   if (isAdmin) {
     const retStudents = await prisma.userTable.findMany({

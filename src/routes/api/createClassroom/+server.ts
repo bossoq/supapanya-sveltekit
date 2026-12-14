@@ -1,4 +1,5 @@
 import { prisma } from '#lib/server/db.js'
+import { badRequest, parseClassroomInput, readJson } from '#lib/server/validate.js'
 import { JWT } from 'google-auth-library'
 import { SpacesServiceClient } from '@google-apps/meet'
 import {
@@ -18,17 +19,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     return Response.json({ message: 'Forbidden' }, { status: 403 })
   }
 
-  const { className, participants } = (await request.json()) as {
-    className: string
-    participants: number[]
-  }
+  const parsed = parseClassroomInput(await readJson(request))
+  if (!parsed.ok) return badRequest(parsed.error)
+  const { className, participants } = parsed.value
 
-  if (!className || typeof className !== 'string') {
-    return Response.json({ message: 'Invalid class name' }, { status: 400 })
-  }
-  if (!Array.isArray(participants) || participants.length === 0) {
-    return Response.json({ message: 'Invalid participants' }, { status: 400 })
-  }
+  // only existing, active accounts can be invited
+  const found = await prisma.userTable.count({
+    where: { id: { in: participants }, authorised: true }
+  })
+  if (found !== participants.length) return badRequest('Unknown participants')
 
   const saclient = createJWT()
   const space = await createSpace(saclient)

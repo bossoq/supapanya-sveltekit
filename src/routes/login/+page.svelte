@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state'
   import type { ActionData } from './$types'
 
   export let form: ActionData
@@ -14,6 +15,11 @@
           เข้าสู่ระบบ
         </h1>
         <form class="space-y-4 md:space-y-6" action="/login" method="post">
+          <input
+            type="hidden"
+            name="redirectTo"
+            value={page.url.searchParams.get('redirectTo') ?? '/'}
+          />
           <div>
             <label for="username" class="block mb-2 text-sm font-medium text-gray-800"
               >ชื่อผู้ใช้</label
@@ -24,6 +30,7 @@
               id="username"
               class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
               placeholder="e.g. myname"
+              value={form?.username ?? ''}
               required
             />
           </div>
@@ -47,7 +54,7 @@
           >
         </form>
         {#if form && form.message}
-          <div class="text-red-500 text-sm font-medium">
+          <div class="text-red-500 text-sm font-medium" role="alert">
             {form.message}
           </div>
         {/if}

@@ -2,80 +2,45 @@ import bcrypt from 'bcryptjs'
 import { fail, redirect } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
 import type { Actions } from './$types'
-import { signToken } from '#lib/server/jwt.js'
+import { setSessionCookie, signSessionToken } from '#lib/server/jwt.js'
+import { passwordVersion, safeRedirect } from '#lib/server/session.js'
+import { releaseAttempt, reserveAttempt, throttleKeys } from '#lib/server/loginThrottle.js'
 
-// In-memory rate limiter: max 5 attempts per IP per 15 minutes
-const attempts = new Map<string, { count: number; resetAt: number }>()
-const MAX_ATTEMPTS = 5
-const WINDOW_MS = 15 * 60 * 1000
+// Compared against when the account does not exist or is deactivated, so every failed login
+// costs the same bcrypt work and response time does not reveal which usernames exist
+const DUMMY_HASH = '$2b$10$VjLfwqgkhi9gpPPCKvWnYO1AH2pqDV/y/HLrUX2QsR5BcDg9ML75u'
 
-const checkRateLimit = (ip: string): boolean => {
-  const now = Date.now()
-  const entry = attempts.get(ip)
-  if (!entry || now > entry.resetAt) {
-    attempts.set(ip, { count: 1, resetAt: now + WINDOW_MS })
-    return true
-  }
-  if (entry.count >= MAX_ATTEMPTS) return false
-  entry.count++
-  return true
-}
-
-const clearAttempts = (ip: string) => attempts.delete(ip)
+const WRONG_CREDENTIALS = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+const TOO_MANY = 'เข้าสู่ระบบผิดหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองใหม่'
 
 export const actions = {
   default: async ({ cookies, request, getClientAddress }) => {
-    const ip = getClientAddress()
-    if (!checkRateLimit(ip)) {
-      return fail(429, { message: 'Too many login attempts. Please try again later.' })
-    }
-
     const data = await request.formData()
-    const username = data.get('username')
-    const password = data.get('password')
+    const username = data.get('username')?.toString().trim().toLowerCase() ?? ''
+    const password = data.get('password')?.toString() ?? ''
+    const redirectTo = safeRedirect(data.get('redirectTo'))
 
-    if (!username) {
-      return fail(400, { message: 'Username is required' })
-    }
-    if (!password) {
-      return fail(400, { message: 'Password is required' })
+    if (!username) return fail(400, { username, message: 'กรุณากรอกชื่อผู้ใช้' })
+    if (!password) return fail(400, { username, message: 'กรุณากรอกรหัสผ่าน' })
+
+    const keys = throttleKeys(getClientAddress(), username)
+    if (!(await reserveAttempt(prisma, keys)).allowed) {
+      return fail(429, { username, message: TOO_MANY })
     }
 
-    const user = await prisma.userTable.findFirst({
-      where: {
-        userLogin: username.toString().toLowerCase()
-      }
+    const user = await prisma.userTable.findUnique({
+      where: { userLogin: username },
+      select: { id: true, userPassword: true, authorised: true }
     })
-    if (!user) {
-      return fail(401, { message: 'Incorrect username or password' })
+    const active = !!user && user.authorised
+    const match = await bcrypt.compare(password, active ? user.userPassword : DUMMY_HASH)
+    if (!active || !match) {
+      return fail(401, { username, message: WRONG_CREDENTIALS })
     }
-    if (user.authorised) {
-      const match = await bcrypt.compare(password.toString(), user.userPassword)
-      if (match) {
-        clearAttempts(ip)
-        const userData = {
-          id: Number(user.id),
-          userLogin: user.userLogin,
-          displayName: user.displayName,
-          meta: user.meta || {
-            isAdmin: false,
-            role: 'user',
-            live: false
-          }
-        }
-        const accessToken = await signToken(userData as UserInfo)
-        cookies.set('accessToken', accessToken, {
-          maxAge: 60 * 60 * 24 * 7,
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/'
-        })
-        return redirect(302, '/')
-      } else {
-        return fail(401, { message: 'Incorrect username or password' })
-      }
-    } else {
-      return fail(401, { message: 'Incorrect username or password' })
-    }
+
+    await releaseAttempt(prisma, keys)
+    const token = await signSessionToken(Number(user.id), passwordVersion(user.userPassword))
+    setSessionCookie(cookies, token)
+    redirect(303, redirectTo)
   }
 } satisfies Actions

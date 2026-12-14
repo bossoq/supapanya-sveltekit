@@ -167,7 +167,7 @@
           <label for="postPicture" class="min-w-fit w-28 text-md block font-bold tracking-wide">
             รูปภาพตัวอย่าง
           </label>
-          {#if blog.postPicture !== ''}
+          {#if blog.postPicture}
             <button
               type="button"
               class="bg-red-400 text-white p-1 hover:bg-red-700 transition-all ease-in-out duration-300"
@@ -186,7 +186,7 @@
           class="h-56 text-md flex flex-col items-center justify-center w-full appearance-none rounded-sm border border-gray-200 px-4 py-3 leading-tight focus:border-gray-500 focus:bg-white focus:outline-hidden text-slate-500 hover:text-slate-800 transition-all ease-in-out duration-200"
           onclick={handleClickUpload}
         >
-          {#if blog.postPicture === ''}
+          {#if !blog.postPicture}
             <svg class="aspect-square w-40" fill="currentColor">
               <use xlink:href="{remixiconUrl}#ri-image-add-fill" />
             </svg>

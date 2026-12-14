@@ -1,4 +1,5 @@
 import { prisma } from '#lib/server/db.js'
+import { badRequest, isSlug, parseBlogInput, readJson } from '#lib/server/validate.js'
 import type { RequestHandler } from './$types'
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -10,11 +11,35 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     return Response.json({ success: false, message: 'Forbidden' }, { status: 403 })
   }
 
-  const data = await request.json()
-  if (!data) {
-    return Response.json({ success: false, message: 'No data provided' }, { status: 400 })
+  const parsed = parseBlogInput(await readJson(request), { requireId: true })
+  if (!parsed.ok) return badRequest(parsed.error)
+  const payload = parsed.value
+  const id = payload.id as number
+
+  const current = await prisma.postTable.findFirst({
+    where: { id, postType: 'blog' },
+    select: { postLink: true }
+  })
+  if (!current) {
+    return Response.json({ success: false, message: 'Not found' }, { status: 404 })
   }
-  const { blog: payload } = data as { blog: BlogData }
+  // a post may keep a legacy slug it already has; a new slug must be lowercase a-z, 0-9 and -
+  if (payload.postLink !== current.postLink && !isSlug(payload.postLink)) {
+    return badRequest('Invalid link: use a-z, 0-9 and -')
+  }
+  const taken = await prisma.postTable.findFirst({
+    where: {
+      postType: 'blog',
+      postStatus: 'publish',
+      postLink: payload.postLink,
+      NOT: { id }
+    },
+    select: { id: true }
+  })
+  if (taken) {
+    return Response.json({ success: false, message: 'Link already in use' }, { status: 409 })
+  }
+
   const blog = await prisma.postTable.update({
     data: {
       postDate: payload.postDate,
@@ -24,13 +49,10 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       postStatus: 'publish',
       postLink: payload.postLink,
       postPicture: payload.postPicture,
-      postType: 'blog',
       postModified: new Date(),
       modifiedBy: user.id
     },
-    where: {
-      id: payload.id
-    },
+    where: { id },
     select: {
       id: true,
       postDate: true,
@@ -44,14 +66,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
   return Response.json({
     success: true,
     message: 'Blog updated',
-    blog: {
-      id: Number(blog.id),
-      postDate: blog.postDate,
-      postTitle: blog.postTitle,
-      postContent: blog.postContent,
-      postExcerpt: blog.postExcerpt,
-      postLink: blog.postLink,
-      postPicture: blog.postPicture
-    }
+    blog: { ...blog, id: Number(blog.id) }
   })
 }
