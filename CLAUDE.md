@@ -56,7 +56,8 @@ API endpoints at `src/routes/api/` handle mutations (blog CRUD, image processing
 ### Content and Media
 
 - **Rich text:** TipTap editor (`src/lib/components/TipTap.svelte`). Content stored and retrieved as TipTap JSON. Use `TipTapRender.svelte` or `TipTapView.svelte` to display it.
-- **Video:** Video.js 10 (`@videojs/html`), with `<hlsjs-video>` for HLS. `Player.svelte` loads the custom elements client-side in `onMount`. `src/lib/utils.ts` builds MP4/HLS sources; MP4s have no quality menu, so `pickVideoSrc` picks one from the player width × pixel ratio. Playback position is saved to `localStorage` by `Player.svelte` (Video.js doesn't yet).
+- **Video:** Video.js 10 (`@videojs/html`), with `<hlsjs-video>` for HLS. `Player.svelte` loads the custom elements client-side in `onMount`. `src/lib/utils.ts` builds MP4/HLS sources; MP4s have no quality menu, so `pickVideoSrc` picks one from the player width × pixel ratio. Playback position is saved to `localStorage` by `Player.svelte` (Video.js doesn't yet), keyed by the unsigned URL.
+- **Signed video URLs:** when `VOD_SIGNING_SECRET` is set, the vod/studytips/portfolio loaders sign each `baseUrl` with `signVodBaseUrl` (`src/lib/server/vodSign.ts`) as `https://vod.supapanya.com/_s/<expires>/<sig>/<folder>`, `sig = base64url(md5("<expires>:<folder>:<secret>"))`, expiry bucketed 6–12 h. nginx on the video host checks it with `secure_link` (403 bad signature, 410 expired); the secret must match the one in its config. One signature covers a folder, so HLS playlists' relative URLs stay valid.
 - **Images:** `/api/processImage` resizes to WebP with `sharp`, uploads to Cloudflare R2 (`src/lib/server/storage.ts`) and returns the public URL, which is what `postPicture` and TipTap image nodes store. Keys are content hashes. `src/lib/server/imageStore.ts` holds the R2 logic with no SvelteKit imports so `scripts/migrate-images-to-r2.ts` can share it.
 
 ### Imports and config
