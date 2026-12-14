@@ -4,7 +4,7 @@ import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) error(401, 'Unauthorized')
-  if (!locals.user.meta.isAdmin) error(403, 'Forbidden')
+  if (!locals.user.meta.isAdmin) error(403, 'ไม่มีสิทธิ์เข้าถึงหน้านี้')
 
   const [videos, users] = await Promise.all([
     prisma.videoTable.findMany({
@@ -53,7 +53,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions = {
   update: async ({ locals, request }) => {
-    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'Forbidden' })
+    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
 
     const data = await request.formData()
     const id = Number(data.get('id'))
@@ -74,7 +74,7 @@ export const actions = {
   },
 
   delete: async ({ locals, request }) => {
-    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'Forbidden' })
+    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
 
     const data = await request.formData()
     const id = Number(data.get('id'))
@@ -85,7 +85,7 @@ export const actions = {
   },
 
   create: async ({ locals, request }) => {
-    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'Forbidden' })
+    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
 
     const data = await request.formData()
     const name = data.get('name')?.toString().trim()
@@ -111,7 +111,7 @@ export const actions = {
   },
 
   addAccess: async ({ locals, request }) => {
-    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'Forbidden' })
+    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
 
     const data = await request.formData()
     const videoId = Number(data.get('videoId'))
@@ -127,7 +127,7 @@ export const actions = {
   },
 
   removeAccess: async ({ locals, request }) => {
-    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'Forbidden' })
+    if (!locals.user?.meta.isAdmin) return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
 
     const data = await request.formData()
     const videoId = Number(data.get('videoId'))

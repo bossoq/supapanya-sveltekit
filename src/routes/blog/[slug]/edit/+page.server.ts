@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
     redirect(302, `/login?redirectTo=${encodeURIComponent(`/blog/${params.slug}/edit`)}`)
   }
   if (!locals.user.meta.isAdmin) {
-    error(403, 'Forbidden')
+    error(403, 'ไม่มีสิทธิ์เข้าถึงหน้านี้')
   }
   // the edit URL carries the post id, not its slug
   const id = parseId(params.slug)

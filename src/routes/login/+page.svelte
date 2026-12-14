@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { enhance } from '$app/forms'
   import { page } from '$app/state'
   import type { ActionData } from './$types'
 
   export let form: ActionData
+  let busy = false
 </script>
 
 <section class="bg-gray-50">
@@ -14,7 +16,23 @@
         <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-800 md:text-2xl">
           เข้าสู่ระบบ
         </h1>
-        <form class="space-y-4 md:space-y-6" action="/login" method="post">
+        <form
+          class="space-y-4 md:space-y-6"
+          action="/login"
+          method="post"
+          use:enhance={() => {
+            busy = true
+            return async ({ result, update }) => {
+              // a full page load after signing in, so every layout picks up the new session
+              if (result.type === 'redirect') {
+                window.location.assign(result.location)
+                return
+              }
+              await update({ reset: false })
+              busy = false
+            }
+          }}
+        >
           <input
             type="hidden"
             name="redirectTo"
@@ -25,9 +43,12 @@
               >ชื่อผู้ใช้</label
             >
             <input
-              type="username"
+              type="text"
               name="username"
               id="username"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
               class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
               placeholder="e.g. myname"
               value={form?.username ?? ''}
@@ -42,6 +63,7 @@
               type="password"
               name="password"
               id="password"
+              autocomplete="current-password"
               placeholder="••••••••"
               class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
               required
@@ -49,8 +71,9 @@
           </div>
           <button
             type="submit"
-            class="w-full text-white bg-teal-500 hover:bg-teal-700 focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-            >เข้าสู่ระบบ</button
+            disabled={busy}
+            class="w-full text-white bg-teal-500 hover:bg-teal-700 focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-60"
+            >{busy ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</button
           >
         </form>
         {#if form && form.message}

@@ -19,6 +19,11 @@ Tests run with `pnpm test` (vitest, `src/**/*.test.ts`).
 After adding/modifying Prisma schema: `pnpm exec prisma generate` (runs automatically via `postinstall`).
 For DB migrations: `pnpm exec prisma migrate dev`.
 
+Migration quirks:
+
+- A fresh database: `0_init` already creates `videoAccess`, so `prisma migrate deploy` fails on `1_add_video_access_table`. Run `prisma migrate resolve --rolled-back 1_add_video_access_table`, `prisma migrate resolve --applied 1_add_video_access_table`, then `prisma migrate deploy` again.
+- Production (Supabase): the original tables are owned by `postgres`, not the `prisma` role the app connects as, so a migration that alters them (indexes, column changes) fails with `must be owner of table`. Run those statements as `postgres` in the Supabase SQL editor, then `prisma migrate resolve --applied <name>`. Check for this before `migrate deploy`: a failed run leaves the migration half-applied.
+
 ## Architecture
 
 **Stack:** SvelteKit 3 + Svelte 5, TypeScript, PostgreSQL via Prisma, Tailwind CSS.
@@ -58,12 +63,21 @@ API endpoints at `src/routes/api/` handle mutations (blog CRUD, image processing
 
 Import from `src/lib` with the `#lib/...` subpath alias (declared in `package.json` `imports`; add `.js` for TS modules, e.g. `#lib/server/db.js`). SvelteKit config lives in the `sveltekit({...})` plugin in `vite.config.ts` — there is no `svelte.config.js`.
 
-### Stores
+### Stores and client API calls
 
-`src/lib/store.ts` exports two stores:
+`src/lib/store.ts` exports:
 
 - `darkTheme` — boolean, persisted to localStorage
-- `toastsList` — array of toast notifications consumed by `ToastNotify.svelte`
+- `toastsList` — array of toast notifications consumed by `ToastNotify.svelte`; add one with `addToast(message, type)` rather than updating the store by hand
+
+Call the JSON API through `postJson` / `requestJson` / `uploadImage` in `src/lib/api.ts`: they show a toast for an expired session (401), a non-JSON reply or no network, and return `{ ok, data }` or `{ ok: false, status, message, handled }` so callers only report ordinary failures.
+
+### Admin pages
+
+- `/users` — admin user management (form actions: live access, admin role, deactivate, reset password, rename). Guards in `src/lib/server/userAdmin.ts`: an admin can't demote/deactivate themselves and the last active admin can't be removed.
+- `/account` — any logged-in user changes their own password (the session is re-issued with the new password version).
+- `/blog/new` and `/blog/[id]/edit` share `BlogForm.svelte` (unsaved-changes guard, upload busy state); new posts go through `/api/blogCreate`.
+- Live classes: Google Meet calls live in `src/lib/server/meet.ts`; pure helpers (`joinConferences`, `formatElapsed`) in `src/lib/conferences.ts`. Only meetings created by the app (with a `videoProcess` row) are listed, admins included.
 
 ### Styling
 

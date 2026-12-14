@@ -14,7 +14,7 @@
   import Focus from '@tiptap/extension-focus'
   import BubbleMenu from '@tiptap/extension-bubble-menu'
   import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
-  import { toastsList } from '#lib/store.js'
+  import { uploadImage } from '#lib/api.js'
 
   export let content: JSONContent = {
     type: 'doc',
@@ -434,56 +434,19 @@
       isDisable: () => false
     }
   ]
+  let uploading = false
   const handleChangeFile = async () => {
-    if (file) {
-      const img = new Image()
-      img.src = URL.createObjectURL(file)
-      img.onload = async () => {
-        if (!file) return
-        let resizedFile = file
-        if (file.size > 4 * 1024 * 1024) {
-          const canvas = document.createElement('canvas')
-          const ctx = canvas.getContext('2d')
-          canvas.width = img.width
-          canvas.height = img.height
-          ctx?.drawImage(img, 0, 0, canvas.width, canvas.height)
-          resizedFile = await new Promise<File>((resolve) => {
-            canvas.toBlob(
-              (blob) => {
-                if (blob) {
-                  resolve(new File([blob], file ? file.name : 'temp.jpg', { type: 'image/jpeg' }))
-                }
-              },
-              'image/jpeg',
-              0.8
-            )
-          })
-        }
-        const formData = new FormData()
-        formData.append('image', resizedFile)
-        formData.append('imageType', 'full')
-        const response = await fetch('/api/processImage', {
-          method: 'POST',
-          body: formData
-        })
-        const { success, image }: { success: boolean; image: string } = await response.json()
-        if (success) {
-          editor.chain().focus().setImage({ src: image }).run()
-        } else {
-          toastsList.update((toasts) => [
-            ...toasts,
-            {
-              uuid: Math.random().toString(36).substring(2),
-              type: 'error',
-              message: 'Failed to process image'
-            }
-          ])
-        }
-        showEditPicture = false
+    if (file && !uploading) {
+      uploading = true
+      try {
+        const image = await uploadImage(file, 'full')
+        if (image) editor.chain().focus().setImage({ src: image }).run()
+      } finally {
+        uploading = false
       }
-    } else {
-      showEditPicture = false
     }
+    showEditPicture = false
+    file = undefined
     filePath = ''
   }
 </script>
@@ -540,12 +503,16 @@
   <button
     type="button"
     class="p-1 bg-gray-600 text-white rounded-lg"
-    aria-label="Upload Image"
-    disabled={!file}
+    aria-label="อัพโหลดรูปภาพ"
+    disabled={!file || uploading}
+    aria-busy={uploading}
     onclick={handleChangeFile}
   >
-    <svg class="aspect-square w-5 text-green-500" fill="currentColor">
-      <use xlink:href="{remixiconUrl}#ri-check-line" />
+    <svg
+      class="aspect-square w-5 text-green-500 {uploading ? 'animate-spin' : ''}"
+      fill="currentColor"
+    >
+      <use xlink:href="{remixiconUrl}#{uploading ? 'ri-loader-4-line' : 'ri-check-line'}" />
     </svg>
   </button>
 </div>

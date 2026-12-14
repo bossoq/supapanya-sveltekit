@@ -3,17 +3,18 @@ import { error, fail, redirect } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
 import type { Actions, PageServerLoad } from './$types'
 import { isUniqueViolation } from '#lib/server/validate.js'
+import { passwordError } from '#lib/server/userAdmin.js'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) error(401, 'Unauthorized')
-  if (!locals.user.meta.isAdmin) error(403, 'Forbidden')
+  if (!locals.user.meta.isAdmin) error(403, 'ไม่มีสิทธิ์เข้าถึงหน้านี้')
   return {}
 }
 
 export const actions = {
   default: async ({ locals, request }) => {
     if (!locals.user?.meta.isAdmin) {
-      return fail(403, { message: 'Forbidden' })
+      return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
     }
 
     const data = await request.formData()
@@ -21,17 +22,17 @@ export const actions = {
     const displayName = data.get('displayName')?.toString().trim()
     const password = data.get('password')?.toString()
     const isAdmin = data.get('isAdmin') === 'on'
+    const live = data.get('live') === 'on'
 
     if (!username) return fail(400, { message: 'Username is required' })
     if (!displayName) return fail(400, { message: 'Display name is required' })
-    if (!password || password.length < 8) {
-      return fail(400, { message: 'Password must be at least 8 characters' })
-    }
+    const problem = passwordError(password)
+    if (problem) return fail(400, { message: problem })
 
     const existing = await prisma.userTable.findFirst({ where: { userLogin: username } })
     if (existing) return fail(409, { message: 'Username already taken' })
 
-    const hashed = await bcrypt.hash(password, 10)
+    const hashed = await bcrypt.hash(password as string, 10)
     try {
       await prisma.userTable.create({
         data: {
@@ -39,7 +40,7 @@ export const actions = {
           displayName,
           userPassword: hashed,
           authorised: true,
-          meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live: false }
+          meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live }
         }
       })
     } catch (e) {
