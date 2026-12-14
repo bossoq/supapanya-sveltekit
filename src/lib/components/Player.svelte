@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { pickVideoSrc, type HLSSrc, type VideoSrc } from '#lib/utils.js'
+  import { pickVideoSrc, unsignedVodUrl, type HLSSrc, type VideoSrc } from '#lib/utils.js'
 
   export let title: string
   export let poster: string
@@ -16,7 +16,9 @@
 
   // Video.js 10 doesn't save playback position yet (videojs/v10#944), so keep it per video here
   const SAVE_EVERY_SECONDS = 2
-  const storageKey = () => `video-position:${Array.isArray(src) ? src[0].src : src.src}`
+  // keyed by the unsigned URL: the signed one changes every few hours
+  const storageKey = () =>
+    `video-position:${unsignedVodUrl(Array.isArray(src) ? src[0].src : src.src)}`
   const readPosition = () => {
     try {
       return Number(window.localStorage.getItem(storageKey())) || 0

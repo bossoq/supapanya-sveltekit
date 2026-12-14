@@ -13,5 +13,7 @@ export const variables = defineEnvVars({
   R2_ACCESS_KEY_ID: { schema: (input) => input ?? '' },
   R2_SECRET_ACCESS_KEY: { schema: (input) => input ?? '' },
   R2_BUCKET: { schema: (input) => input ?? '' },
-  R2_PUBLIC_URL: { schema: (input) => input ?? '' }
+  R2_PUBLIC_URL: { schema: (input) => input ?? '' },
+  // Shared with nginx's secure_link on vod.supapanya.com. Unset: video URLs stay unsigned.
+  VOD_SIGNING_SECRET: { schema: (input) => input ?? '' }
 })
