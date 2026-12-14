@@ -35,6 +35,8 @@ export default defineConfig({
             'self',
             'https://vod.supapanya.com',
             'https://*.google-analytics.com',
+            // GA4 posts hits to the bare analytics.google.com, which *.analytics.google.com doesn't cover
+            'https://analytics.google.com',
             'https://*.analytics.google.com',
             'https://*.googletagmanager.com',
             // GA4 with Google signals
