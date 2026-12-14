@@ -11,7 +11,8 @@
   let editing: Video | null = null
   let creating = false
 
-  const emptyNew = () => ({ name: '', baseUrl: '', fileType: 'HLS', allowAll: true })
+  // new videos start restricted, like every member video so far; tick the box to open one to all
+  const emptyNew = () => ({ name: '', baseUrl: '', fileType: 'HLS', allowAll: false })
   let newVideo = emptyNew()
   let newVideoUsers: typeof data.users = []
   let newVideoSelectId = ''
