@@ -155,6 +155,46 @@ export const parseClassroomInput = (body: unknown): Parsed<ClassroomInput> => {
   return ok({ className, participants: [...new Set(ids as number[])] })
 }
 
+export const VIDEO_FILE_TYPES = ['HLS', 'MP4'] as const
+export type VideoFileType = (typeof VIDEO_FILE_TYPES)[number]
+
+export interface VideoInput {
+  name: string
+  baseUrl: string
+  fileType: VideoFileType
+  allowAll: boolean
+}
+
+/**
+ * The add/edit video form (FormData values). baseUrl is the video's folder, an http(s) URL with no
+ * query or fragment; trailing slashes are dropped because the player appends `/index.m3u8` etc.
+ */
+export const parseVideoInput = (fields: {
+  name: unknown
+  baseUrl: unknown
+  fileType: unknown
+  allowAll: unknown
+}): Parsed<VideoInput> => {
+  const name = typeof fields.name === 'string' ? fields.name.trim() : ''
+  if (!name || name.length > 200) return err('กรุณากรอกชื่อวิดีโอ (ไม่เกิน 200 ตัวอักษร)')
+  const baseUrl =
+    typeof fields.baseUrl === 'string' ? fields.baseUrl.trim().replace(/\/+$/, '') : ''
+  const url = baseUrl.length <= 500 ? URL.parse(baseUrl) : null
+  if (!url || !['https:', 'http:'].includes(url.protocol) || url.search || url.hash) {
+    return err('ลิงก์วิดีโอไม่ถูกต้อง (ต้องเป็น https://... ไม่มี ? หรือ #)')
+  }
+  const fileType = typeof fields.fileType === 'string' ? fields.fileType.trim().toUpperCase() : ''
+  if (!(VIDEO_FILE_TYPES as readonly string[]).includes(fileType)) {
+    return err('ประเภทไฟล์ต้องเป็น HLS หรือ MP4')
+  }
+  return ok({
+    name,
+    baseUrl,
+    fileType: fileType as VideoFileType,
+    allowAll: fields.allowAll === 'on'
+  })
+}
+
 /** Reads a JSON body; undefined when it is missing or not JSON. */
 export const readJson = async (request: Request): Promise<unknown> => {
   try {
@@ -169,3 +209,9 @@ export const badRequest = (message: string) =>
 
 /** Prisma's error for a unique-constraint violation. */
 export const isUniqueViolation = (e: unknown) => isObject(e) && e.code === 'P2002'
+
+/** Prisma's error when the row to update or delete doesn't exist. */
+export const isNotFound = (e: unknown) => isObject(e) && e.code === 'P2025'
+
+/** Prisma's error for a foreign key pointing at a row that doesn't exist. */
+export const isForeignKeyViolation = (e: unknown) => isObject(e) && e.code === 'P2003'

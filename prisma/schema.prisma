@@ -42,7 +42,7 @@ model videoTable {
   name        String
   baseUrl     String
   type        String
-  allowAll    Boolean?      @default(true)
+  allowAll    Boolean       @default(false)
   fileType    String        @default("HLS")
   videoAccess videoAccess[]
 }

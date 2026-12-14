@@ -7,7 +7,8 @@ import {
   parseClassroomInput,
   parseContentInput,
   parseId,
-  parseIdInput
+  parseIdInput,
+  parseVideoInput
 } from './validate.js'
 
 const doc = {
@@ -135,5 +136,43 @@ describe('isUniqueViolation', () => {
   it('matches Prisma P2002 only', () => {
     expect(isUniqueViolation(Object.assign(new Error('x'), { code: 'P2002' }))).toBe(true)
     expect(isUniqueViolation(new Error('x'))).toBe(false)
+  })
+})
+
+describe('parseVideoInput', () => {
+  const video = {
+    name: ' M4 บทที่ 1 ',
+    baseUrl: ' https://vod.supapanya.com/M4-01-HLS/ ',
+    fileType: 'hls',
+    allowAll: null
+  }
+
+  it('trims, drops trailing slashes, upper-cases the type and reads the checkbox', () => {
+    expect(parseVideoInput(video)).toEqual({
+      ok: true,
+      value: {
+        name: 'M4 บทที่ 1',
+        baseUrl: 'https://vod.supapanya.com/M4-01-HLS',
+        fileType: 'HLS',
+        allowAll: false
+      }
+    })
+    expect(parseVideoInput({ ...video, allowAll: 'on' })).toMatchObject({
+      value: { allowAll: true }
+    })
+  })
+
+  it.each([
+    ['empty name', { name: '  ' }],
+    ['long name', { name: 'x'.repeat(201) }],
+    ['missing name', { name: null }],
+    ['not a URL', { baseUrl: 'M4-01-HLS' }],
+    ['other scheme', { baseUrl: 'javascript:alert(1)' }],
+    ['query string', { baseUrl: 'https://vod.supapanya.com/a?x=1' }],
+    ['fragment', { baseUrl: 'https://vod.supapanya.com/a#x' }],
+    ['unknown type', { fileType: 'DASH' }],
+    ['missing type', { fileType: null }]
+  ])('rejects %s', (_, change) => {
+    expect(parseVideoInput({ ...video, ...change }).ok).toBe(false)
   })
 })
