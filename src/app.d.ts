@@ -10,7 +10,19 @@ declare global {
     interface Locals {
       user: UserInfo | null
     }
-    // interface PageData {}
+    /** What a page's load returns as `seo`, read by Head.svelte */
+    interface Seo {
+      title?: string
+      description?: string
+      image?: string
+      canonical?: string
+      type?: 'website' | 'article'
+      publishedTime?: string
+      noindex?: boolean
+    }
+    interface PageData {
+      seo?: Seo
+    }
     // interface Platform {}
   }
   namespace svelteHTML {

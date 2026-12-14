@@ -91,11 +91,11 @@
   <title>ห้องเรียนออนไลน์ - สถาบันศุภปัญญาไอ.เค.</title>
 </svelte:head>
 
-<div class="flex flex-col items-center bg-white gap-6 h-[calc(100vh-10.2rem)]">
+<div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8">
   {#if modalViewed}
-    <ModalComponent bind:modalViewed>
+    <ModalComponent bind:modalViewed label="สร้างห้องเรียนใหม่">
       {#if meetingUri}
-        <div class="flex flex-col gap-4 w-full max-w-2xl">
+        <div class="flex flex-col gap-4 w-[min(42rem,calc(100vw-5rem))]">
           <h2 class="text-2xl md:text-3xl text-gray-800 font-bold py-2">สร้างห้องเรียนแล้ว</h2>
           <p class="text-gray-600">กดปุ่มด้านล่างเพื่อเข้าห้องเรียนใน Google Meet</p>
           <a
@@ -109,10 +109,16 @@
           </a>
         </div>
       {:else}
-        <form class="flex flex-col gap-4 w-full max-w-2xl" onsubmit={handleCreateClass}>
+        <form
+          class="flex flex-col gap-4 w-[min(42rem,calc(100vw-5rem))]"
+          onsubmit={handleCreateClass}
+        >
           <h2 class="text-2xl md:text-3xl text-gray-800 font-bold py-2">สร้างห้องเรียนใหม่</h2>
           <label for="className" class="text-lg text-gray-800">ชื่อห้องเรียน</label>
+          <!-- showModal() focuses the first field rather than the close button -->
+          <!-- svelte-ignore a11y_autofocus -->
           <input
+            autofocus
             type="text"
             id="className"
             name="className"

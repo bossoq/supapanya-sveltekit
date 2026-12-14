@@ -11,7 +11,7 @@
   <title>แก้ไข - {blog.postTitle} - สถาบันศุภปัญญาไอ.เค.</title>
 </svelte:head>
 
-<div class="flex flex-col items-center bg-white gap-6 h-[calc(100vh-10.2rem)] pt-4">
+<div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8 pt-4">
   <div class="container flex flex-col px-4">
     <h1 class="text-2xl sm:text-4xl font-bold text-center">แก้ไขบทความ</h1>
     {#key blog.id}

@@ -15,6 +15,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
       },
       postDate: true,
       postTitle: true,
+      postExcerpt: true,
+      postPicture: true,
       postContent: true
     },
     where: {
@@ -33,6 +35,14 @@ export const load: PageServerLoad = async ({ locals, params }) => {
     props: {
       blog: blog
     },
-    user: locals.user
+    user: locals.user,
+    seo: {
+      title: blog.postTitle,
+      description: blog.postExcerpt || undefined,
+      image: blog.postPicture || undefined,
+      type: 'article',
+      publishedTime: blog.postDate.toISOString(),
+      canonical: `https://supapanya.com/blog/${encodeURIComponent(params.slug)}`
+    } satisfies App.Seo
   }
 }

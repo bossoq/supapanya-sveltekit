@@ -21,6 +21,7 @@ export const load: PageServerLoad = async () => {
     props: {
       videos: videos.map((video) => {
         return {
+          seo: { title: 'เกร็ดความรู้' },
           id: Number(video.id),
           title: video.name,
           url: video.baseUrl,

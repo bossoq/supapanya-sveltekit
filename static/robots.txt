@@ -1,8 +1,14 @@
 User-agent: *
-Disallow: 
-Crawl-delay: 60
 Disallow: /api/
-Disallow: /live/
-Disallow: /vod/
-Disallow: /admin/
+Disallow: /live
+Disallow: /vod
+Disallow: /vodlist
+Disallow: /users
+Disallow: /register
+Disallow: /account
+Disallow: /login
+Disallow: /logout
+Disallow: /blog/new
+Disallow: /blog/*/edit
+
 Sitemap: https://supapanya.com/sitemap.xml
