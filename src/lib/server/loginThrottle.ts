@@ -14,6 +14,8 @@ export const MAX_FAILURES_PER_ACCOUNT = 50
 export interface ThrottleKey {
   key: string
   limit: number
+  /** deleted, rather than given back one attempt, after a success */
+  clearOnSuccess?: boolean
 }
 
 interface RawClient {
@@ -23,9 +25,12 @@ interface RawClient {
 
 export const throttleKeys = (ip: string, username: string): ThrottleKey[] => {
   const name = username.slice(0, 100)
+  // checked in this order, and an attempt stops counting at the first key over its limit: one
+  // address that is already blocked can't keep running up the username's own counter (which would
+  // lock that account for everyone) or fill the table with rows for made-up usernames
   return [
-    { key: `user:${ip}:${name}`, limit: MAX_FAILURES_PER_ACCOUNT_IP },
     { key: `ip:${ip}`, limit: MAX_FAILURES_PER_IP },
+    { key: `user:${ip}:${name}`, limit: MAX_FAILURES_PER_ACCOUNT_IP, clearOnSuccess: true },
     { key: `acct:${name}`, limit: MAX_FAILURES_PER_ACCOUNT }
   ]
 }
@@ -43,42 +48,53 @@ export const isOverLimit = (keys: ThrottleKey[], rows: CountRow[]) =>
   })
 
 /**
- * Counts this attempt against every key (a key whose window has ended starts again at 1) and
- * says whether the attempt may go ahead. If the table can't be reached, logins are not blocked:
- * a broken throttle must not lock everybody out.
+ * Counts this attempt against each key in turn (a key whose window has ended starts again at 1)
+ * and says whether it may go ahead. Counting stops at the first key over its limit, so a refused
+ * attempt never reaches the keys after it. If the table can't be reached, attempts are not
+ * blocked: a broken throttle must not lock everybody out.
  */
 export const reserveAttempt = async (db: RawClient, keys: ThrottleKey[]) => {
   try {
-    const rows: CountRow[] = []
-    for (const { key } of keys) {
+    let allowed = true
+    for (const throttle of keys) {
       const [row] = await db.$queryRaw<CountRow[]>`
         INSERT INTO "loginThrottle" ("key", "count", "resetAt")
-        VALUES (${key}, 1, now() + ${WINDOW_MS / 1000} * interval '1 second')
+        VALUES (${throttle.key}, 1, now() + ${WINDOW_MS / 1000} * interval '1 second')
         ON CONFLICT ("key") DO UPDATE SET
           "count" = CASE WHEN "loginThrottle"."resetAt" <= now() THEN 1
                          ELSE "loginThrottle"."count" + 1 END,
           "resetAt" = CASE WHEN "loginThrottle"."resetAt" <= now() THEN EXCLUDED."resetAt"
                            ELSE "loginThrottle"."resetAt" END
         RETURNING "key", "count"`
-      if (row) rows.push(row)
+      if (row && isOverLimit([throttle], [row])) {
+        allowed = false
+        break
+      }
     }
     // keep the table small; rows long past their window carry no information
     await db.$executeRaw`DELETE FROM "loginThrottle" WHERE "resetAt" < now() - interval '1 day'`
-    return { allowed: !isOverLimit(keys, rows) }
+    return { allowed }
   } catch (e) {
     console.error('login throttle unavailable, not limiting this attempt', e)
     return { allowed: true }
   }
 }
 
-/** After a successful login: clear the IP + username counter and give the attempt back. */
+/**
+ * After a success (only called for an allowed attempt, which counted against every key): clear the
+ * keys marked clearOnSuccess and give the attempt back on the others.
+ */
 export const releaseAttempt = async (db: RawClient, keys: ThrottleKey[]) => {
   try {
-    const [accountIp, ...others] = keys
-    await db.$executeRaw`DELETE FROM "loginThrottle" WHERE "key" = ${accountIp.key}`
-    const names = others.map((k) => k.key)
-    await db.$executeRaw`
-      UPDATE "loginThrottle" SET "count" = GREATEST("count" - 1, 0) WHERE "key" = ANY(${names})`
+    const cleared = keys.filter((k) => k.clearOnSuccess).map((k) => k.key)
+    const others = keys.filter((k) => !k.clearOnSuccess).map((k) => k.key)
+    if (cleared.length) {
+      await db.$executeRaw`DELETE FROM "loginThrottle" WHERE "key" = ANY(${cleared})`
+    }
+    if (others.length) {
+      await db.$executeRaw`
+        UPDATE "loginThrottle" SET "count" = GREATEST("count" - 1, 0) WHERE "key" = ANY(${others})`
+    }
   } catch (e) {
     console.error('login throttle unavailable', e)
   }

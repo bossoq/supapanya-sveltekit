@@ -20,10 +20,10 @@ export const load: PageServerLoad = async () => {
     }
   })
   return {
+    seo: { title: 'เกร็ดความรู้' },
     props: {
       videos: videos.map((video) => {
         return {
-          seo: { title: 'เกร็ดความรู้' },
           id: Number(video.id),
           title: video.name,
           url: signVodBaseUrl(video.baseUrl, VOD_SIGNING_SECRET),
