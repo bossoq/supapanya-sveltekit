@@ -1,6 +1,7 @@
 <script lang="ts">
   import TipTapView from '#lib/components/TipTapView.svelte'
-  import { toastsList } from '#lib/store.js'
+  import { postJson } from '#lib/api.js'
+  import { addToast } from '#lib/store.js'
   import type { JSONContent } from '@tiptap/core'
   import type { PageServerData } from './$types'
 
@@ -9,37 +10,15 @@
   let editMode = false
 
   const handleSave = async (payload: JSONContent) => {
-    const response = await fetch('/api/reviewUpdate', {
-      method: 'POST',
-      body: JSON.stringify({
-        authorId: user?.id,
-        postContent: payload
-      }),
-      headers: {
-        'Content-Type': 'application/json'
-      }
+    const result = await postJson<{ review: { postContent: JSONContent } }>('/api/reviewUpdate', {
+      postContent: payload
     })
-    const data = await response.json()
-    if (data.success) {
-      content = data.review.postContent
+    if (result.ok) {
+      content = result.data.review.postContent
       editMode = false
-      toastsList.update((toasts) => [
-        ...toasts,
-        {
-          uuid: Math.random().toString(36).substring(2),
-          message: 'บันทึกข้อมูลสำเร็จ',
-          type: 'success'
-        }
-      ])
-    } else {
-      toastsList.update((toasts) => [
-        ...toasts,
-        {
-          uuid: Math.random().toString(36).substring(2),
-          message: 'บันทึกข้อมูลไม่สำเร็จ',
-          type: 'error'
-        }
-      ])
+      addToast('บันทึกข้อมูลสำเร็จ')
+    } else if (!result.handled) {
+      addToast('บันทึกข้อมูลไม่สำเร็จ', 'error')
     }
   }
   const defaultContent: JSONContent = {

@@ -50,3 +50,10 @@ describe('decodePath', () => {
     expect(decodePath('/%E0%A4%A')).toBe('/%E0%A4%A')
   })
 })
+
+describe('admin pages added for the users and new-article screens', () => {
+  it.each(['/users', '/blog/new'])('keeps students out of %s', (path) => {
+    expect(decideAccess(path, '', student)).toEqual({ action: 'redirect', location: '/' })
+    expect(decideAccess(path, '', admin)).toEqual({ action: 'allow' })
+  })
+})

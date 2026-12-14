@@ -1,269 +1,202 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte'
+  import { onMount } from 'svelte'
   import MultiSelect from 'svelte-multiselect'
   import ModalComponent from '#lib/components/ModalComponent.svelte'
   import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
-  import { toastsList } from '#lib/store.js'
+  import { postJson, requestJson } from '#lib/api.js'
+  import { formatElapsed } from '#lib/conferences.js'
+  import { addToast } from '#lib/store.js'
   import type { PageServerData } from './$types'
 
-  export let data: PageServerData
-  let modalViewed = false
-  let selectedStudents: User[] = []
-  let selected: string[] = []
-  let className: string = ''
-  let isCreating = false
-  let isCreated = false
-  let meetingUri = ''
-  const { user, students } = data
-  $: conferences = data.conferences
-  let autoRefresh: NodeJS.Timeout
-  let isRefreshing = false
-  $: countdown = 5
-  let timeout: NodeJS.Timeout | null
+  let { data }: { data: PageServerData } = $props()
+  const user = $derived(data.user)
+  const students = $derived(data.students)
+  const hasLive = $derived(user.meta.live)
 
-  onMount(async () => {
-    autoRefresh = setInterval(async () => {
-      await refreshData()
-    }, 30 * 1000)
-  })
-  onDestroy(() => {
-    clearInterval(autoRefresh)
-  })
+  // svelte-ignore state_referenced_locally
+  let conferences = $state<Conference[]>(data.conferences)
+  // svelte-ignore state_referenced_locally
+  let meetError = $state(data.meetError)
+  let isRefreshing = $state(false)
+  let now = $state(Date.now())
+
+  let modalViewed = $state(false)
+  let selected = $state<string[]>([])
+  let className = $state('')
+  let isCreating = $state(false)
+  let meetingUri = $state('')
 
   const refreshData = async () => {
-    if (isRefreshing) return
+    if (isRefreshing || !hasLive) return
     isRefreshing = true
-    const response = await fetch('/api/listClassrooms', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-    const data = (await response.json()) as {
-      success: boolean
-      message: string
-      conferences: Conference[]
-    }
-    if (data.success) {
-      conferences = data.conferences
-    }
-    isRefreshing = false
-  }
-
-  const handleCreateClass = async (e: Event) => {
-    e.preventDefault()
-    if (className === '') {
-      toastsList.update((toasts) => [
-        ...toasts,
-        {
-          uuid: Math.random().toString(36).substring(2),
-          type: 'error',
-          message: 'กรุณากรอกชื่อห้องเรียน'
-        }
-      ])
-      return
-    }
-    if (selectedStudents.length === 0) {
-      toastsList.update((toasts) => [
-        ...toasts,
-        {
-          uuid: Math.random().toString(36).substring(2),
-          type: 'error',
-          message: 'กรุณาเลือกนักเรียน'
-        }
-      ])
-      return
-    }
-    isCreating = true
-    const response = await fetch('/api/createClassroom', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        className,
-        participants: selectedStudents.map((student) => student.id)
-      })
-    })
     try {
-      const data = await response.json()
-      if (data.success) {
-        isCreated = true
-        meetingUri = data.meetingUri
-        toastsList.update((toasts) => [
-          ...toasts,
-          {
-            uuid: Math.random().toString(36).substring(2),
-            type: 'success',
-            message: 'สร้างห้องเรียนสำเร็จ'
-          }
-        ])
-        timeout = setInterval(() => {
-          countdown = countdown - 1
-          if (countdown === 0) {
-            if (modalViewed) window.open(meetingUri, '_blank')
-            if (timeout) clearInterval(timeout)
-            timeout = null
-            isCreated = false
-            countdown = 5
-            modalViewed = false
-          }
-        }, 1 * 1000)
-      } else {
-        toastsList.update((toasts) => [
-          ...toasts,
-          {
-            uuid: Math.random().toString(36).substring(2),
-            type: 'error',
-            message: 'ไม่สามารถสร้างห้องเรียนได้'
-          }
-        ])
+      const result = await requestJson<{ conferences: Conference[] }>('/api/listClassrooms', {
+        method: 'GET'
+      })
+      if (result.ok) {
+        conferences = result.data.conferences
+        meetError = false
+      } else if (!result.handled) {
+        meetError = true
       }
-    } catch (_error) {
-      toastsList.update((toasts) => [
-        ...toasts,
-        {
-          uuid: Math.random().toString(36).substring(2),
-          type: 'error',
-          message: 'ไม่สามารถสร้างห้องเรียนได้'
-        }
-      ])
     } finally {
-      setTimeout(async () => {
-        await refreshData()
-      }, 3 * 1000)
-      isCreating = false
-      selected = []
-      selectedStudents = []
-      className = ''
+      isRefreshing = false
     }
   }
-  const handleLink = () => {
-    if (timeout) clearInterval(timeout)
-    window.open(meetingUri, '_blank')
-    timeout = null
-    isCreated = false
-    countdown = 5
-    modalViewed = false
+
+  onMount(() => {
+    const refresh = setInterval(refreshData, 30 * 1000)
+    const clock = setInterval(() => (now = Date.now()), 1000)
+    return () => {
+      clearInterval(refresh)
+      clearInterval(clock)
+    }
+  })
+
+  const openModal = () => {
+    meetingUri = ''
+    modalViewed = true
   }
 
-  const getElapseTime = (startTime: string) => {
-    const start = new Date(Number(startTime) * 1000)
-    const now = new Date()
-    const diff = now.getTime() - start.getTime()
-    const hours = Math.floor(diff / 1000 / 60 / 60)
-    const minutes = Math.floor(diff / 1000 / 60)
-    const seconds = Math.floor(diff / 1000) % 60
-    if (hours > 0) return `${hours} ชั่วโมง ${minutes} นาที ${seconds} วินาที`
-    if (minutes > 0) return `${minutes} นาที ${seconds} วินาที`
-    return `${seconds} วินาที`
+  const handleCreateClass = async (e: SubmitEvent) => {
+    e.preventDefault()
+    const participants = students
+      .filter((student) => selected.includes(student.displayName))
+      .map((student) => student.id)
+    if (className.trim() === '') return addToast('กรุณากรอกชื่อห้องเรียน', 'error')
+    if (participants.length === 0) return addToast('กรุณาเลือกนักเรียน', 'error')
+    isCreating = true
+    try {
+      const result = await postJson<{ meetingUri: string }>('/api/createClassroom', {
+        className,
+        participants
+      })
+      if (result.ok) {
+        // a real link the teacher clicks: browsers block window.open() after an await
+        meetingUri = result.data.meetingUri
+        addToast('สร้างห้องเรียนสำเร็จ')
+        selected = []
+        className = ''
+        setTimeout(refreshData, 3 * 1000)
+      } else if (!result.handled) {
+        addToast('ไม่สามารถสร้างห้องเรียนได้', 'error')
+      }
+    } finally {
+      isCreating = false
+    }
   }
 </script>
+
+<svelte:head>
+  <title>ห้องเรียนออนไลน์ - สถาบันศุภปัญญาไอ.เค.</title>
+</svelte:head>
 
 <div class="flex flex-col items-center bg-white gap-6 h-[calc(100vh-10.2rem)]">
   {#if modalViewed}
     <ModalComponent bind:modalViewed>
-      <form class="flex flex-col gap-4 w-2xl h-[calc(100vh-10.2rem)]" method="POST">
-        <h1 class="text-2xl md:text-4xl text-gray-800 font-bold py-2">สร้างห้องเรียนใหม่</h1>
-        <label for="name" class="text-lg text-gray-800">ชื่อห้องเรียน</label>
-        <input
-          type="text"
-          id="className"
-          name="className"
-          class="p-2 text-md md:text-lg text-gray-800 border border-gray-300 rounded-lg transition-all ease-in-out duration-200 disabled:bg-gray-200 disabled:cursor-not-allowed"
-          bind:value={className}
-          required
-          maxlength="100"
-          disabled={isCreating || isCreated}
-        />
-        <label for="participants" class="text-lg text-gray-800">เลือกนักเรียน</label>
-        <MultiSelect
-          autocomplete="on"
-          loading={students.length === 0}
-          required
-          options={students.map((student) => student.displayName)}
-          placeholder="เลือกนักเรียน"
-          bind:selected
-          onchange={(e) => {
-            if (e.type === 'removeAll') selectedStudents = []
-            else
-              selectedStudents = students.filter((student) =>
-                selected.includes(student.displayName)
-              )
-          }}
-          disabled={isCreating || isCreated}
-        />
-        {#if isCreated}
-          <p class="text-gray-600">ห้องเรียนถูกสร้างเรียบร้อยแล้ว</p>
-          <button
-            type="button"
-            class="p-2 my-2 text-md md:text-lg text-white bg-blue-500 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200 disabled:cursor-not-allowed"
-            onclick={handleLink}
+      {#if meetingUri}
+        <div class="flex flex-col gap-4 w-full max-w-2xl">
+          <h2 class="text-2xl md:text-3xl text-gray-800 font-bold py-2">สร้างห้องเรียนแล้ว</h2>
+          <p class="text-gray-600">กดปุ่มด้านล่างเพื่อเข้าห้องเรียนใน Google Meet</p>
+          <a
+            href={meetingUri}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="p-2 text-center text-md md:text-lg text-white bg-blue-500 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200"
+            onclick={() => (modalViewed = false)}
           >
-            เข้าห้องเรียนภายใน {countdown} วินาที (คลิกเพื่อเข้าห้องเรียนทันที)
-          </button>
-        {:else}
+            เข้าห้องเรียน
+          </a>
+        </div>
+      {:else}
+        <form class="flex flex-col gap-4 w-full max-w-2xl" onsubmit={handleCreateClass}>
+          <h2 class="text-2xl md:text-3xl text-gray-800 font-bold py-2">สร้างห้องเรียนใหม่</h2>
+          <label for="className" class="text-lg text-gray-800">ชื่อห้องเรียน</label>
+          <input
+            type="text"
+            id="className"
+            name="className"
+            class="p-2 text-md md:text-lg text-gray-800 border border-gray-300 rounded-lg transition-all ease-in-out duration-200 disabled:bg-gray-200 disabled:cursor-not-allowed"
+            bind:value={className}
+            required
+            maxlength="100"
+            disabled={isCreating}
+          />
+          <span class="text-lg text-gray-800">เลือกนักเรียน</span>
+          <MultiSelect
+            autocomplete="on"
+            options={students.map((student) => student.displayName)}
+            placeholder="เลือกนักเรียน"
+            bind:selected
+            disabled={isCreating}
+          />
           <button
             type="submit"
-            class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200 disabled:cursor-not-allowed"
-            onclick={handleCreateClass}
-            disabled={isCreating || isCreated}
+            class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200 disabled:cursor-wait disabled:opacity-60"
+            disabled={isCreating}
           >
             {isCreating ? 'กำลังสร้างห้องเรียน...' : 'สร้างห้องเรียน'}
           </button>
-        {/if}
-      </form>
+        </form>
+      {/if}
     </ModalComponent>
   {/if}
-  <div class="container flex flex-col">
-    <section class="flex flex-row items-center justify-between gap-4">
-      <h1 class="text-2xl md:text-4xl text-gray-800 font-bold py-2">
-        {conferences.length === 0 ? 'ไม่มีห้องเรียนเปิดอยู่ในขณะนี้' : 'กรุณาเลือกห้องเรียน'}
-      </h1>
-      <button
-        class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200"
-        disabled={isRefreshing}
-        onclick={refreshData}
-        aria-label="Refresh"
-      >
-        <svg
-          class="aspect-square w-6 text-white {isRefreshing ? 'animate-spin' : ''}"
-          fill="currentColor"
-        >
-          <use xlink:href="{remixiconUrl}#ri-refresh-line" />
-        </svg>
-      </button>
-      <div class="flex-1"></div>
-      {#if user.meta.isAdmin}
+  <div class="container flex flex-col px-4">
+    {#if !hasLive}
+      <h1 class="text-2xl md:text-4xl text-gray-800 font-bold py-2">ห้องเรียนออนไลน์</h1>
+      <p class="text-gray-600" role="status">
+        บัญชีของคุณยังไม่ได้เปิดสิทธิ์เข้าห้องเรียนออนไลน์ กรุณาติดต่อสถาบันเพื่อเปิดใช้งาน
+      </p>
+    {:else}
+      <section class="flex flex-row flex-wrap items-center justify-between gap-4">
+        <h1 class="text-2xl md:text-4xl text-gray-800 font-bold py-2">
+          {conferences.length === 0 ? 'ไม่มีห้องเรียนเปิดอยู่ในขณะนี้' : 'กรุณาเลือกห้องเรียน'}
+        </h1>
         <button
           class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200"
-          onclick={() => (modalViewed = true)}
+          disabled={isRefreshing}
+          onclick={refreshData}
+          aria-label="โหลดรายการห้องเรียนใหม่"
         >
-          สร้างห้องเรียนใหม่
+          <svg
+            class="aspect-square w-6 text-white {isRefreshing ? 'animate-spin' : ''}"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <use xlink:href="{remixiconUrl}#ri-refresh-line" />
+          </svg>
         </button>
+        <div class="flex-1"></div>
+        {#if user.meta.isAdmin}
+          <button
+            class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200"
+            onclick={openModal}
+          >
+            สร้างห้องเรียนใหม่
+          </button>
+        {/if}
+      </section>
+      {#if meetError}
+        <p class="text-red-600 my-2" role="alert">
+          ไม่สามารถเชื่อมต่อ Google Meet ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง
+        </p>
       {/if}
-    </section>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {#each conferences.sort((a, b) => {
-        if (a.startTime > b.startTime) return -1
-        if (a.startTime < b.startTime) return 1
-        return 0
-      }) as conference}
-        <a
-          href={conference.meetingUri}
-          target="_blank"
-          class="text-center p-2 my-2 text-md md:text-lg text-white bg-blue-500 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200"
-        >
-          <h2 class="font-semibold">{`ห้องเรียน${conference.className}`}</h2>
-          <h3 class="text-sm text-gray-200">ผู้สอน: {conference.teacher}</h3>
-          <p class="text-sm text-gray-200">
-            {conference.meetingCode} (สร้างเมื่อ {getElapseTime(conference.startTime)} ที่แล้ว)
-          </p>
-        </a>
-      {/each}
-      {#if conferences.length === 0}
-        <p class="text-gray-600">ไม่มีห้องเรียนเปิดอยู่ในขณะนี้</p>
-      {/if}
-    </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {#each conferences as conference (conference.name)}
+          <a
+            href={conference.meetingUri}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-center p-2 my-2 text-md md:text-lg text-white bg-blue-500 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200"
+          >
+            <h2 class="font-semibold">ห้องเรียน {conference.className}</h2>
+            <p class="text-sm text-gray-100">ผู้สอน: {conference.teacher}</p>
+            <p class="text-sm text-gray-100">
+              {conference.meetingCode} (เริ่มเมื่อ {formatElapsed(conference.startTime, now)} ที่แล้ว)
+            </p>
+          </a>
+        {/each}
+      </div>
+    {/if}
   </div>
 </div>

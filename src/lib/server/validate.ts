@@ -22,8 +22,14 @@ export const parseId = (input: unknown): number | null => {
 }
 
 export const SLUG_PATTERN = /^[a-z0-9-]+$/
+// /blog/new is the editor, so a post can't use it as its slug
+const RESERVED_SLUGS = new Set(['new'])
 export const isSlug = (s: unknown): s is string =>
-  typeof s === 'string' && s.length > 0 && s.length <= 200 && SLUG_PATTERN.test(s)
+  typeof s === 'string' &&
+  s.length > 0 &&
+  s.length <= 200 &&
+  SLUG_PATTERN.test(s) &&
+  !RESERVED_SLUGS.has(s)
 
 const MAX_NODES = 20000
 const MAX_DEPTH = 40

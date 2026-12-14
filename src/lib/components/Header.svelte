@@ -119,6 +119,11 @@
           name: 'บันทึกการสอน',
           type: 'link',
           link: '/vod'
+        },
+        {
+          name: 'บัญชีของฉัน',
+          type: 'link',
+          link: '/account'
         }
       ]
     },
@@ -148,6 +153,11 @@
           name: 'Video List',
           type: 'link',
           link: '/vodlist'
+        },
+        {
+          name: 'Users',
+          type: 'link',
+          link: '/users'
         }
       ]
     }

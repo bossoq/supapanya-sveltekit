@@ -13,7 +13,7 @@ const publicPaths = [
   '/sitemap.xml',
   '/studytips'
 ]
-const adminPaths = ['/register', '/vodlist']
+const adminPaths = ['/blog/new', '/register', '/users', '/vodlist']
 
 const matchesPath = (path: string, prefix: string) =>
   path === prefix || (prefix !== '/' && path.startsWith(prefix + '/'))

@@ -46,6 +46,7 @@ describe('isSlug', () => {
     expect(isSlug('a/b')).toBe(false)
     expect(isSlug('ภาษาไทย')).toBe(false)
     expect(isSlug('')).toBe(false)
+    expect(isSlug('new')).toBe(false)
   })
 })
 

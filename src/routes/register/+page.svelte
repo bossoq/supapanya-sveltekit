@@ -54,6 +54,7 @@
             >
             <input
               type="password"
+              autocomplete="new-password"
               name="password"
               id="password"
               placeholder="อย่างน้อย 8 ตัวอักษร"
@@ -65,6 +66,12 @@
           <div class="flex items-center gap-2">
             <input type="checkbox" name="isAdmin" id="isAdmin" class="w-4 h-4 rounded-sm" />
             <label for="isAdmin" class="text-sm font-medium text-gray-800">ผู้ดูแลระบบ</label>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="checkbox" name="live" id="live" class="w-4 h-4 rounded-sm" />
+            <label for="live" class="text-sm font-medium text-gray-800"
+              >เข้าห้องเรียนออนไลน์ได้</label
+            >
           </div>
           <button
             type="submit"
