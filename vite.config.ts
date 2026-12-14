@@ -11,7 +11,8 @@ export default defineConfig({
       // Consult https://kit.svelte.dev/docs/integrations#preprocessors
       // for more information about preprocessors
       preprocess: vitePreprocess(),
-      adapter: adapter(),
+      // next to the Supabase database (Singapore); the Vercel project is set to sin1 as well
+      adapter: adapter({ regions: ['sin1'] }),
       // SvelteKit adds a nonce for its own inline scripts; nothing else may run inline
       csp: {
         mode: 'auto',

@@ -22,7 +22,7 @@ For DB migrations: `pnpm exec prisma migrate dev`.
 Migration quirks:
 
 - A fresh database: `0_init` already creates `videoAccess`, so `prisma migrate deploy` fails on `1_add_video_access_table`. Run `prisma migrate resolve --rolled-back 1_add_video_access_table`, `prisma migrate resolve --applied 1_add_video_access_table`, then `prisma migrate deploy` again.
-- Production (Supabase): the original tables are owned by `postgres`, not the `prisma` role the app connects as, so a migration that alters them (indexes, column changes) fails with `must be owner of table`. Run those statements as `postgres` in the Supabase SQL editor, then `prisma migrate resolve --applied <name>`. Check for this before `migrate deploy`: a failed run leaves the migration half-applied.
+- Production (Supabase): every table in `public` is owned by the `prisma` role (transferred from `postgres` on 2026-12-15), so `prisma migrate deploy` with `DIRECT_URL` as the `prisma` user can alter them. `anon`/`authenticated` have no grants on app tables (the app doesn't use the Data API); keep it that way for new tables.
 
 ## Architecture
 
@@ -45,7 +45,7 @@ Prisma with PostgreSQL. Schema at `prisma/schema.prisma`. Key tables:
 - `videoTable` — HLS/MP4 video metadata
 - `videoProcess` — classroom session recordings
 
-Env vars needed: `DATABASE_URL`, `DIRECT_URL` (for migrations). App code reads env vars from `$app/env/private` / `$app/env/public`, and every variable must be declared in `src/env.ts`. Google Meet classroom features also require `SERVICE_CLIENT_EMAIL`, `SERVICE_PRIVATE_KEY`, `SERVICE_SUBJECT`, and `PUBSUB_TOPIC` (Google Cloud Pub/Sub topic for recording events). Image uploads require `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and `R2_PUBLIC_URL` (optional at startup; uploads return 503 without them).
+Env vars needed: `DATABASE_URL` (the app's connection: Supabase's transaction pooler, port 6543; `src/lib/server/db.ts` caps the pool per instance) and `DIRECT_URL` (session/direct connection, port 5432, used by the Prisma CLI through `prisma.config.ts`; falls back to `DATABASE_URL` when unset). Functions run in `sin1`, next to the database. App code reads env vars from `$app/env/private` / `$app/env/public`, and every variable must be declared in `src/env.ts`. Google Meet classroom features also require `SERVICE_CLIENT_EMAIL`, `SERVICE_PRIVATE_KEY`, `SERVICE_SUBJECT`, and `PUBSUB_TOPIC` (Google Cloud Pub/Sub topic for recording events). Image uploads require `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and `R2_PUBLIC_URL` (optional at startup; uploads return 503 without them).
 
 ### Routes and API
 
