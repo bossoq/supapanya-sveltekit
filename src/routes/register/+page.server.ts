@@ -3,7 +3,7 @@ import { error, fail, redirect } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
 import type { Actions, PageServerLoad } from './$types'
 import { isUniqueViolation } from '#lib/server/validate.js'
-import { passwordError } from '#lib/server/userAdmin.js'
+import { displayNameError, passwordError, usernameError } from '#lib/server/userAdmin.js'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) error(401, 'Unauthorized')
@@ -24,20 +24,19 @@ export const actions = {
     const isAdmin = data.get('isAdmin') === 'on'
     const live = data.get('live') === 'on'
 
-    if (!username) return fail(400, { message: 'Username is required' })
-    if (!displayName) return fail(400, { message: 'Display name is required' })
-    const problem = passwordError(password)
+    const problem =
+      usernameError(username) ?? displayNameError(displayName) ?? passwordError(password)
     if (problem) return fail(400, { message: problem })
 
-    const existing = await prisma.userTable.findFirst({ where: { userLogin: username } })
+    const existing = await prisma.userTable.findFirst({ where: { userLogin: username as string } })
     if (existing) return fail(409, { message: 'Username already taken' })
 
     const hashed = await bcrypt.hash(password as string, 10)
     try {
       await prisma.userTable.create({
         data: {
-          userLogin: username,
-          displayName,
+          userLogin: username as string,
+          displayName: displayName as string,
           userPassword: hashed,
           authorised: true,
           meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live }

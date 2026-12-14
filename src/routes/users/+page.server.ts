@@ -4,10 +4,11 @@ import { prisma } from '#lib/server/db.js'
 import { parseMeta } from '#lib/server/session.js'
 import { parseId } from '#lib/server/validate.js'
 import {
+  displayNameError,
   mergeMeta,
   passwordError,
-  userChangeError,
-  type UserChange
+  type UserChange,
+  userChangeError
 } from '#lib/server/userAdmin.js'
 import type { Prisma } from '@prisma/client'
 import type { Actions, PageServerLoad } from './$types'
@@ -129,10 +130,10 @@ export const actions = {
     () => 'rename',
     (tx, id, d) => {
       const displayName = d.get('displayName')?.toString().trim()
-      if (!displayName || displayName.length > 100) {
-        return 'กรุณากรอกชื่อที่แสดง (ไม่เกิน 100 ตัวอักษร)'
-      }
-      return tx.userTable.update({ where: { id }, data: { displayName } })
+      return (
+        displayNameError(displayName) ??
+        tx.userTable.update({ where: { id }, data: { displayName: displayName as string } })
+      )
     }
   )
 } satisfies Actions

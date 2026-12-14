@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MAX_DISPLAY_NAME, USERNAME_PATTERN } from '#lib/userRules.js'
   import { page } from '$app/state'
   import type { ActionData } from './$types'
 
@@ -35,6 +36,11 @@
               class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
               placeholder="e.g. myname"
               required
+              minlength="3"
+              maxlength="32"
+              pattern={USERNAME_PATTERN}
+              autocapitalize="none"
+              title="a-z, 0-9, . _ - (3–32 ตัว)"
             />
           </div>
           <div>
@@ -48,6 +54,7 @@
               class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
               placeholder="e.g. สมชาย ใจดี"
               required
+              maxlength={MAX_DISPLAY_NAME}
             />
           </div>
           <div>

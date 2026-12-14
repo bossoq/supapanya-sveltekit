@@ -36,12 +36,18 @@ export type Access =
   | { action: 'unauthorized' } // 401 JSON for the API
   | { action: 'redirect'; location: string }
 
+/**
+ * `routeFound` is false when no page or endpoint matches the path: such a request falls through to
+ * SvelteKit's 404 rather than a login redirect, so crawlers and bot probes see a real "not found".
+ */
 export const decideAccess = (
   pathname: string,
   search: string,
-  user: Pick<UserInfo, 'meta'> | null
+  user: Pick<UserInfo, 'meta'> | null,
+  routeFound = true
 ): Access => {
   const path = decodePath(pathname)
+  if (!routeFound && !isApiPath(path)) return { action: 'allow' }
   if (!user) {
     if (isPublicPath(path)) return { action: 'allow' }
     if (isApiPath(path)) return { action: 'unauthorized' }

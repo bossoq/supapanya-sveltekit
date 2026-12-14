@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -21,6 +22,8 @@ model postTable {
   postModified             DateTime  @default(now()) @db.Timestamp(6)
   userTable_postModifiedBy userTable @relation("postModifiedBy", fields: [modifiedBy], references: [id], onDelete: SetDefault)
   modifiedBy               BigInt    @default(1)
+
+  @@unique([postLink], map: "postTable_published_blog_postLink_key", where: raw("\"postType\" = 'blog' AND \"postStatus\" = 'publish'"))
 }
 
 model userTable {

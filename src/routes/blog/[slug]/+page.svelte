@@ -4,8 +4,7 @@
   import type { PageServerData } from './$types'
 
   export let data: PageServerData
-  const { props } = data
-  const blog = props.blog
+  $: blog = data.props.blog
 </script>
 
 <div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8 pt-4">

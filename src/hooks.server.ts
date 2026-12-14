@@ -23,7 +23,12 @@ const select = {
 // event.url has SvelteKit's /__data.json suffix stripped, so client-side navigations are checked
 // against the page path, not the data request path
 const gate: Handle = ({ event, resolve }) => {
-  const access = decideAccess(event.url.pathname, event.url.search, event.locals.user)
+  const access = decideAccess(
+    event.url.pathname,
+    event.url.search,
+    event.locals.user,
+    event.route.id !== null
+  )
   if (access.action === 'unauthorized') {
     return Response.json({ success: false, message: 'Unauthorized' }, { status: 401 })
   }

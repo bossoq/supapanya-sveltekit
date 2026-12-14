@@ -57,3 +57,25 @@ describe('admin pages added for the users and new-article screens', () => {
     expect(decideAccess(path, '', admin)).toEqual({ action: 'allow' })
   })
 })
+
+describe('decideAccess for paths with no route', () => {
+  it.each(['/nonexistent', '/wp-login.php', '/favicon.ico', '/vod/nothing-here', '/register/x'])(
+    'lets %s fall through to the 404 page instead of the login page',
+    (path) => {
+      expect(decideAccess(path, '', null, false)).toEqual({ action: 'allow' })
+      expect(decideAccess(path, '', student, false)).toEqual({ action: 'allow' })
+    }
+  )
+
+  it('still answers anonymous API calls with 401', () => {
+    expect(decideAccess('/api/nothing', '', null, false)).toEqual({ action: 'unauthorized' })
+  })
+
+  it('still gates real routes', () => {
+    expect(decideAccess('/vod', '', null, true)).toMatchObject({ action: 'redirect' })
+    expect(decideAccess('/register', '', student, true)).toEqual({
+      action: 'redirect',
+      location: '/'
+    })
+  })
+})

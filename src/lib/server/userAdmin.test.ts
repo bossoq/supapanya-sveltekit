@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { mergeMeta, passwordError, userChangeError } from './userAdmin.js'
+import {
+  displayNameError,
+  mergeMeta,
+  passwordError,
+  userChangeError,
+  usernameError
+} from './userAdmin.js'
 
 const admin = { id: 1, isAdmin: true, authorised: true }
 const otherAdmin = { id: 2, isAdmin: true, authorised: true }
@@ -65,4 +71,24 @@ describe('mergeMeta', () => {
     expect(mergeMeta(null, { live: true })).toEqual({ live: true })
     expect(mergeMeta([1], { live: true })).toEqual({ live: true })
   })
+})
+
+describe('usernameError', () => {
+  it.each(['dek_01', 'abc', 'a.b-c_d', 'x'.repeat(32)])('accepts %s', (u) =>
+    expect(usernameError(u)).toBeNull()
+  )
+  it.each([undefined, '', 'ab', 'x'.repeat(33), 'Upper', 'มีไทย', 'a b', 'a<i>', 'a@b'])(
+    'rejects %s',
+    (u) => expect(usernameError(u)).not.toBeNull()
+  )
+})
+
+describe('displayNameError', () => {
+  it('accepts up to 100 characters, Thai and punctuation included', () => {
+    expect(displayNameError('สมชาย ใจดี (ม.4)')).toBeNull()
+    expect(displayNameError('ก'.repeat(100))).toBeNull()
+  })
+  it.each([undefined, '', 'ก'.repeat(101), 'tab\there', 'line\nbreak'])('rejects %j', (n) =>
+    expect(displayNameError(n)).not.toBeNull()
+  )
 })
