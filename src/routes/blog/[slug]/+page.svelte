@@ -1,8 +1,6 @@
 <script lang="ts">
-  import TipTapRender from '#lib/components/TipTapRender.svelte'
   import { bylineName, formatThaiDate } from '#lib/dates.js'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
-  import type { JSONContent } from '@tiptap/core'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import type { PageServerData } from './$types'
 
   export let data: PageServerData
@@ -23,7 +21,10 @@
       <time datetime={new Date(blog.postDate).toISOString()}>{formatThaiDate(blog.postDate)}</time>
     </p>
     <h1 class="text-center text-2xl md:text-4xl font-bold text-gray-800 py-4">{blog.postTitle}</h1>
-    <TipTapRender content={blog.postContent as JSONContent} />
+    <div class="w-full text-gray-800">
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -- HTML from renderContent, built from the schema -->
+      {@html data.html}
+    </div>
     <p class="py-8 text-lg md:text-xl italic">
       เป็นอย่างไรกันบ้างคะ ข้อแนะนำดีๆเกี่ยวกับรูปแบบการเรียน
       ผู้ปกครองหรือน้องๆคนไหนที่เห็นข้อดีแบบนี้แล้วสนใจที่จะเรียนพิเศษกับทางสถาบันศุภปัญญาไอ.เค.

@@ -1,6 +1,6 @@
 <script lang="ts">
   import ModalComponent from '#lib/components/ModalComponent.svelte'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
 
   let modalViewed = false
 </script>

@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "icons": "node scripts/build-icon-sprite.ts",
     "postinstall": "prisma generate"
   },
   "devDependencies": {

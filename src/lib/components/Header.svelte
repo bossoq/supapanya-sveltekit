@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import { afterNavigate } from '$app/navigation'
   import { darkTheme } from '#lib/store.js'
-  import remixiconUrl from 'remixicon/fonts/remixicon.symbol.svg'
+  import remixiconUrl from '#lib/assets/icons.svg?no-inline'
 
   let {
     themeIcons,

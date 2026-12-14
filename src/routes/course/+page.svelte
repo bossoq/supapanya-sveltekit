@@ -1,123 +1,35 @@
 <script lang="ts">
-  import TipTapView from '#lib/components/TipTapView.svelte'
+  import { invalidateAll } from '$app/navigation'
+  import ContentView from '#lib/components/ContentView.svelte'
   import { postJson } from '#lib/api.js'
   import { addToast } from '#lib/store.js'
   import type { JSONContent } from '@tiptap/core'
   import type { PageServerData } from './$types'
 
-  export let data: PageServerData
-  const { user, props } = data
-  let editMode = false
+  let { data }: { data: PageServerData } = $props()
+  let editMode = $state(false)
 
   const handleSave = async (payload: JSONContent) => {
-    const result = await postJson<{ course: { postContent: JSONContent } }>('/api/courseUpdate', {
-      postContent: payload
-    })
+    const result = await postJson('/api/courseUpdate', { postContent: payload })
     if (result.ok) {
-      content = result.data.course.postContent
+      // the server renders the page's HTML, so reload it rather than rendering here
+      await invalidateAll()
       editMode = false
       addToast('บันทึกข้อมูลสำเร็จ')
     } else if (!result.handled) {
       addToast('บันทึกข้อมูลไม่สำเร็จ', 'error')
     }
   }
-  const defaultContent: JSONContent = {
-    type: 'doc',
-    content: [
-      {
-        type: 'heading',
-        attrs: {
-          textAlign: 'left',
-          level: 1
-        },
-        content: [
-          {
-            type: 'text',
-            text: 'คอร์สปิดเทอม 2563'
-          }
-        ]
-      },
-      {
-        type: 'table',
-        content: [
-          {
-            type: 'tableRow',
-            content: [
-              {
-                type: 'tableCell',
-                attrs: {
-                  colspan: 1,
-                  rowspan: 1,
-                  colwidth: null
-                },
-                content: [
-                  {
-                    type: 'heading',
-                    attrs: {
-                      textAlign: 'left',
-                      level: 2
-                    },
-                    content: [
-                      {
-                        type: 'text',
-                        text: 'คอร์สสอบเข้า ม.1'
-                      }
-                    ]
-                  },
-                  {
-                    type: 'image',
-                    attrs: {
-                      src: 'https://ceoyctjctahurvmlupfh.supabase.in/storage/v1/object/public/supapanya-assets/course-images/Page Post 048-summer-Course63_3.jpg',
-                      alt: null,
-                      title: null,
-                      aspect: '2/3'
-                    }
-                  }
-                ]
-              },
-              {
-                type: 'tableCell',
-                attrs: {
-                  colspan: 1,
-                  rowspan: 1,
-                  colwidth: null
-                },
-                content: [
-                  {
-                    type: 'heading',
-                    attrs: {
-                      textAlign: 'left',
-                      level: 2
-                    },
-                    content: [
-                      {
-                        type: 'text',
-                        text: 'คอร์สเสริมทักษะ (ประถม)'
-                      }
-                    ]
-                  },
-                  {
-                    type: 'image',
-                    attrs: {
-                      src: 'https://ceoyctjctahurvmlupfh.supabase.in/storage/v1/object/public/supapanya-assets/course-images/Page%20Post%20049-summer-Course63_4.jpg',
-                      alt: null,
-                      title: null,
-                      aspect: '2/3'
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-  let content = (props.course as JSONContent) ?? defaultContent
 </script>
 
 <div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8">
   <div class="container flex flex-col">
-    <TipTapView bind:content bind:editMode editable={user?.meta.isAdmin} {handleSave} />
+    <ContentView
+      html={data.html}
+      content={data.content}
+      editable={data.user?.meta.isAdmin}
+      bind:editMode
+      {handleSave}
+    />
   </div>
 </div>
