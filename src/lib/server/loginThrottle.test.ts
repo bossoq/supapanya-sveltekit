@@ -1,39 +1,54 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
-  isBlocked,
+  isOverLimit,
   MAX_FAILURES_PER_ACCOUNT,
+  MAX_FAILURES_PER_ACCOUNT_IP,
   MAX_FAILURES_PER_IP,
+  reserveAttempt,
   throttleKeys
 } from './loginThrottle.js'
 
-const now = Date.UTC(2026, 11, 14)
-const later = new Date(now + 60_000)
-const earlier = new Date(now - 60_000)
 const keys = throttleKeys('203.0.113.9', 'student')
 
 describe('login throttle', () => {
-  it('keys failures per IP + username and per IP', () => {
+  it('keys attempts per IP + username, per IP and per username', () => {
     expect(keys).toEqual([
-      { key: 'user:203.0.113.9:student', limit: MAX_FAILURES_PER_ACCOUNT },
-      { key: 'ip:203.0.113.9', limit: MAX_FAILURES_PER_IP }
+      { key: 'user:203.0.113.9:student', limit: MAX_FAILURES_PER_ACCOUNT_IP },
+      { key: 'ip:203.0.113.9', limit: MAX_FAILURES_PER_IP },
+      { key: 'acct:student', limit: MAX_FAILURES_PER_ACCOUNT }
     ])
     expect(throttleKeys('ip', 'x'.repeat(500))[0].key.length).toBeLessThan(120)
   })
 
-  it('blocks at the account limit inside the window', () => {
-    const rows = [{ key: keys[0].key, count: MAX_FAILURES_PER_ACCOUNT, resetAt: later }]
-    expect(isBlocked(keys, rows, now)).toBe(true)
-    rows[0].count = MAX_FAILURES_PER_ACCOUNT - 1
-    expect(isBlocked(keys, rows, now)).toBe(false)
+  it('allows the attempt that reaches the limit and blocks the one after', () => {
+    const at = [{ key: keys[0].key, count: MAX_FAILURES_PER_ACCOUNT_IP }]
+    expect(isOverLimit(keys, at)).toBe(false)
+    const past = [{ key: keys[0].key, count: MAX_FAILURES_PER_ACCOUNT_IP + 1 }]
+    expect(isOverLimit(keys, past)).toBe(true)
   })
 
-  it('blocks at the IP limit whatever the username', () => {
-    const rows = [{ key: keys[1].key, count: MAX_FAILURES_PER_IP, resetAt: later }]
-    expect(isBlocked(throttleKeys('203.0.113.9', 'other'), rows, now)).toBe(true)
+  it('blocks on the IP limit whatever the username', () => {
+    const rows = [{ key: keys[1].key, count: MAX_FAILURES_PER_IP + 1 }]
+    expect(isOverLimit(throttleKeys('203.0.113.9', 'other'), rows)).toBe(true)
   })
 
-  it('ignores counters whose window has ended', () => {
-    const rows = [{ key: keys[0].key, count: 99, resetAt: earlier }]
-    expect(isBlocked(keys, rows, now)).toBe(false)
+  it('blocks one username guessed from many addresses', () => {
+    const rows = [{ key: 'acct:student', count: MAX_FAILURES_PER_ACCOUNT + 1 }]
+    expect(isOverLimit(throttleKeys('198.51.100.1', 'student'), rows)).toBe(true)
+  })
+
+  it('handles bigint counts from the driver', () => {
+    const rows = [{ key: keys[0].key, count: BigInt(MAX_FAILURES_PER_ACCOUNT_IP + 1) }]
+    expect(isOverLimit(keys, rows as never)).toBe(true)
+  })
+
+  it('does not block logins when the table is unavailable', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const db = {
+      $queryRaw: () => Promise.reject(new Error('relation "loginThrottle" does not exist')),
+      $executeRaw: () => Promise.reject(new Error('nope'))
+    }
+    expect(await reserveAttempt(db as never, keys)).toEqual({ allowed: true })
+    error.mockRestore()
   })
 })

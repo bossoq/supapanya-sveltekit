@@ -21,7 +21,9 @@ export default defineConfig({
             'self',
             'https://www.googletagmanager.com',
             // @vercel/analytics loads its debug script from here in dev
-            'https://va.vercel-scripts.com'
+            'https://va.vercel-scripts.com',
+            // Cloudflare Web Analytics, if cfToken in +layout.svelte is turned back on
+            'https://static.cloudflareinsights.com'
           ],
           // Svelte transitions and the editor set inline styles
           'style-src': ['self', 'unsafe-inline'],
@@ -35,7 +37,10 @@ export default defineConfig({
             'https://*.google-analytics.com',
             'https://*.analytics.google.com',
             'https://*.googletagmanager.com',
-            'https://vitals.vercel-insights.com'
+            // GA4 with Google signals
+            'https://www.google.com',
+            'https://*.g.doubleclick.net',
+            'https://cloudflareinsights.com'
           ],
           // hls.js runs its transmuxer in a blob: worker
           'worker-src': ['self', 'blob:'],

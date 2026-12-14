@@ -111,7 +111,11 @@ export const safeRedirect = (target: unknown, fallback = '/'): string => {
     const base = 'http://same.invalid'
     const url = new URL(target, base)
     if (url.origin !== base) return fallback
-    return url.pathname + url.search + url.hash
+    // check the normalised result too: "/.//evil.com" becomes "//evil.com" once the dot segment
+    // is resolved, and the browser reads that as another host
+    const out = url.pathname + url.search + url.hash
+    if (out.startsWith('//') || out.startsWith('/\\')) return fallback
+    return out
   } catch {
     return fallback
   }

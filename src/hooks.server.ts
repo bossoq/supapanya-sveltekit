@@ -9,45 +9,41 @@ import {
   verifySessionToken
 } from '#lib/server/jwt.js'
 import { needsRefresh, SESSION_COOKIE, sessionUser } from '#lib/server/session.js'
+import { decideAccess } from '#lib/server/access.js'
 
-const publicPaths = [
-  '/',
-  '/blog',
-  '/login',
-  '/logout',
-  '/contact',
-  '/course',
-  '/portfolio',
-  '/review',
-  '/sitemap.xml',
-  '/studytips'
-]
-const adminPaths = ['/register', '/vodlist']
+const select = {
+  id: true,
+  userLogin: true,
+  displayName: true,
+  meta: true,
+  authorised: true,
+  userPassword: true
+} as const
 
-const matchesPath = (path: string, prefix: string) =>
-  path === prefix || (prefix !== '/' && path.startsWith(prefix + '/'))
-
-const isPublicPath = (path: string) => publicPaths.some((p) => matchesPath(path, p))
-const isAdminPath = (path: string) => adminPaths.some((p) => matchesPath(path, p))
+// event.url has SvelteKit's /__data.json suffix stripped, so client-side navigations are checked
+// against the page path, not the data request path
+const gate: Handle = ({ event, resolve }) => {
+  const access = decideAccess(event.url.pathname, event.url.search, event.locals.user)
+  if (access.action === 'unauthorized') {
+    return Response.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+  }
+  if (access.action === 'redirect') redirect(302, access.location)
+  return resolve(event)
+}
 
 const session: Handle = async ({ event, resolve }) => {
   event.locals.user = null
   const token = event.cookies.get(SESSION_COOKIE)
   if (token) {
     const claims = await verifySessionToken(token)
-    const row = claims
-      ? await prisma.userTable.findUnique({
-          where: { id: claims.uid },
-          select: {
-            id: true,
-            userLogin: true,
-            displayName: true,
-            meta: true,
-            authorised: true,
-            userPassword: true
-          }
-        })
-      : null
+    let row
+    try {
+      row = claims ? await prisma.userTable.findUnique({ where: { id: claims.uid }, select }) : null
+    } catch (e) {
+      // database unreachable: serve this request as anonymous but keep the cookie
+      console.error('session lookup failed', e)
+      return gate({ event, resolve })
+    }
     const user = claims ? sessionUser(claims, row) : null
     if (claims && user) {
       event.locals.user = user
@@ -59,25 +55,7 @@ const session: Handle = async ({ event, resolve }) => {
       clearSessionCookie(event.cookies)
     }
   }
-
-  // event.url has SvelteKit's /__data.json suffix stripped, so client-side navigations are
-  // checked against the page path, not the data request path
-  const { pathname, search } = event.url
-  const user = event.locals.user
-
-  if (!user && !isPublicPath(pathname)) {
-    if (pathname === '/api' || pathname.startsWith('/api/')) {
-      return Response.json({ success: false, message: 'Unauthorized' }, { status: 401 })
-    }
-    redirect(302, `/login?redirectTo=${encodeURIComponent(pathname + search)}`)
-  }
-  if (user && !user.meta.isAdmin && isAdminPath(pathname)) {
-    redirect(302, '/')
-  }
-  if (user && pathname === '/login') {
-    redirect(302, '/')
-  }
-  return resolve(event)
+  return gate({ event, resolve })
 }
 
 const securityHeaders: Handle = async ({ event, resolve }) => {

@@ -4,12 +4,7 @@ import { prisma } from '#lib/server/db.js'
 import type { Actions } from './$types'
 import { setSessionCookie, signSessionToken } from '#lib/server/jwt.js'
 import { passwordVersion, safeRedirect } from '#lib/server/session.js'
-import {
-  checkThrottle,
-  clearAccount,
-  recordFailure,
-  throttleKeys
-} from '#lib/server/loginThrottle.js'
+import { releaseAttempt, reserveAttempt, throttleKeys } from '#lib/server/loginThrottle.js'
 
 // Compared against when the account does not exist or is deactivated, so every failed login
 // costs the same bcrypt work and response time does not reveal which usernames exist
@@ -29,7 +24,7 @@ export const actions = {
     if (!password) return fail(400, { username, message: 'กรุณากรอกรหัสผ่าน' })
 
     const keys = throttleKeys(getClientAddress(), username)
-    if (await checkThrottle(prisma, keys)) {
+    if (!(await reserveAttempt(prisma, keys)).allowed) {
       return fail(429, { username, message: TOO_MANY })
     }
 
@@ -40,11 +35,10 @@ export const actions = {
     const active = !!user && user.authorised
     const match = await bcrypt.compare(password, active ? user.userPassword : DUMMY_HASH)
     if (!active || !match) {
-      await recordFailure(prisma, keys)
       return fail(401, { username, message: WRONG_CREDENTIALS })
     }
 
-    await clearAccount(prisma, keys)
+    await releaseAttempt(prisma, keys)
     const token = await signSessionToken(Number(user.id), passwordVersion(user.userPassword))
     setSessionCookie(cookies, token)
     redirect(303, redirectTo)

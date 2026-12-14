@@ -107,6 +107,9 @@ describe('safeRedirect', () => {
   it.each([
     'https://evil.example',
     '//evil.example',
+    '/.//evil.example',
+    '/a/..//evil.example',
+    '/%2e//evil.example',
     '/\\evil.example',
     'javascript:alert(1)',
     'live',
