@@ -3,7 +3,7 @@
   import PlayerPlaylist from '#lib/components/PlayerPlaylist.svelte'
 
   export let data: PageServerData
-  let videoList = data.props.videos
+  $: videoList = data.props.videos
 </script>
 
 <div class="flex flex-col items-center bg-white gap-6 flex-1 pb-8">

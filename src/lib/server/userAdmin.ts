@@ -1,4 +1,5 @@
 // Guards for the admin users page, kept pure so they can be unit tested.
+import { MAX_DISPLAY_NAME, USERNAME_PATTERN } from '../userRules.js'
 
 export type UserChange =
   'promote' | 'demote' | 'activate' | 'deactivate' | 'liveOn' | 'liveOff' | 'password' | 'rename'
@@ -38,6 +39,16 @@ export const userChangeError = (
 export const MIN_PASSWORD_LENGTH = 8
 // bcrypt only uses the first 72 bytes; a Thai character takes 3, so check bytes, not characters
 const MAX_PASSWORD_BYTES = 72
+export const usernameError = (username: string | undefined) =>
+  username && new RegExp(`^${USERNAME_PATTERN}$`).test(username)
+    ? null
+    : 'ชื่อผู้ใช้ต้องมี 3–32 ตัว ใช้ได้เฉพาะ a-z, 0-9, จุด (.), ขีดล่าง (_) และขีด (-)'
+
+export const displayNameError = (displayName: string | undefined) =>
+  !displayName || displayName.length > MAX_DISPLAY_NAME || /\p{Cc}/u.test(displayName)
+    ? `กรุณากรอกชื่อที่แสดง (ไม่เกิน ${MAX_DISPLAY_NAME} ตัวอักษร)`
+    : null
+
 export const passwordError = (password: string | undefined) =>
   !password || password.length < MIN_PASSWORD_LENGTH
     ? `รหัสผ่านต้องมีอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`

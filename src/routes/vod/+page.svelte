@@ -3,8 +3,8 @@
   import PlayerPlaylist from '#lib/components/PlayerPlaylist.svelte'
 
   export let data: PageServerData
-  const { user, props } = data
-  let videoList = props.videos
+  $: user = data.user
+  $: videoList = data.props.videos
 </script>
 
 <svelte:head>

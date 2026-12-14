@@ -25,7 +25,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
       postLink: true,
       postPicture: true
     },
-    where: { id, postType: 'blog' }
+    // archived posts are gone from the site; editing one would publish it again
+    where: { id, postType: 'blog', postStatus: 'publish' }
   })
   if (!blog) {
     error(404, 'Not found')

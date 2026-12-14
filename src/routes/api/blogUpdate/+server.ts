@@ -1,5 +1,11 @@
 import { prisma } from '#lib/server/db.js'
-import { badRequest, isSlug, parseBlogInput, readJson } from '#lib/server/validate.js'
+import {
+  badRequest,
+  isSlug,
+  isUniqueViolation,
+  parseBlogInput,
+  readJson
+} from '#lib/server/validate.js'
 import type { RequestHandler } from './$types'
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -16,8 +22,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
   const payload = parsed.value
   const id = payload.id as number
 
+  // an archived (deleted) post can't be edited, which would otherwise publish it again
   const current = await prisma.postTable.findFirst({
-    where: { id, postType: 'blog' },
+    where: { id, postType: 'blog', postStatus: 'publish' },
     select: { postLink: true }
   })
   if (!current) {
@@ -40,29 +47,37 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     return Response.json({ success: false, message: 'Link already in use' }, { status: 409 })
   }
 
-  const blog = await prisma.postTable.update({
-    data: {
-      postDate: payload.postDate,
-      postTitle: payload.postTitle,
-      postContent: payload.postContent,
-      postExcerpt: payload.postExcerpt,
-      postStatus: 'publish',
-      postLink: payload.postLink,
-      postPicture: payload.postPicture,
-      postModified: new Date(),
-      modifiedBy: user.id
-    },
-    where: { id },
-    select: {
-      id: true,
-      postDate: true,
-      postTitle: true,
-      postContent: true,
-      postExcerpt: true,
-      postLink: true,
-      postPicture: true
+  let blog
+  try {
+    blog = await prisma.postTable.update({
+      data: {
+        postDate: payload.postDate,
+        postTitle: payload.postTitle,
+        postContent: payload.postContent,
+        postExcerpt: payload.postExcerpt,
+        postLink: payload.postLink,
+        postPicture: payload.postPicture,
+        postModified: new Date(),
+        modifiedBy: user.id
+      },
+      where: { id },
+      select: {
+        id: true,
+        postDate: true,
+        postTitle: true,
+        postContent: true,
+        postExcerpt: true,
+        postLink: true,
+        postPicture: true
+      }
+    })
+  } catch (e) {
+    // another save took the link between the check above and this update
+    if (isUniqueViolation(e)) {
+      return Response.json({ success: false, message: 'Link already in use' }, { status: 409 })
     }
-  })
+    throw e
+  }
   return Response.json({
     success: true,
     message: 'Blog updated',
