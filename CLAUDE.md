@@ -78,7 +78,7 @@ Call the JSON API through `postJson` / `requestJson` / `uploadImage` in `src/lib
 - `/users` — admin user management (form actions: live access, admin role, deactivate, reset password, rename). Guards in `src/lib/server/userAdmin.ts`: an admin can't demote/deactivate themselves and the last active admin can't be removed.
 - `/account` — any logged-in user changes their own password (the session is re-issued with the new password version).
 - `/blog/new` and `/blog/[id]/edit` share `BlogForm.svelte` (unsaved-changes guard, upload busy state); new posts go through `/api/blogCreate`.
-- Live classes: Google Meet calls live in `src/lib/server/meet.ts`; pure helpers (`joinConferences`, `formatElapsed`) in `src/lib/conferences.ts`. Only meetings created by the app (with a `videoProcess` row) are listed, admins included.
+- Live classes: Google Meet calls live in `src/lib/server/meet.ts`; pure helpers (`joinConferences`, `formatElapsed`) in `src/lib/conferences.ts`. Only meetings created by the app (with a `videoProcess` row) are listed, admins included. The Google clients are shared per instance and the active-meeting list is cached for 15 s (`cachedLoader`, `src/lib/server/ttlCache.ts`), since every open `/live` tab polls every 30 s (paused while the tab is hidden). Students are invited by user id; the picker labels repeated display names with the username (`studentOptions`).
 
 ### Styling
 

@@ -41,3 +41,29 @@ export const formatElapsed = (startSeconds: string | number, now = Date.now()) =
   if (minutes > 0) return `${minutes} นาที ${seconds} วินาที`
   return `${seconds} วินาที`
 }
+
+// a type alias, not an interface, so it fits svelte-multiselect's index-signature Option type
+export type StudentOption = {
+  label: string
+  value: number // userTable.id
+}
+
+/**
+ * Picker options for inviting students, keyed by id. Display names aren't unique, so a name that
+ * appears more than once is shown with its username to tell the students apart.
+ */
+export const studentOptions = (
+  students: { id: number; displayName: string; userLogin: string }[]
+): StudentOption[] => {
+  const norm = (name: string) => name.trim().toLowerCase()
+  const counts = new Map<string, number>()
+  for (const s of students)
+    counts.set(norm(s.displayName), (counts.get(norm(s.displayName)) ?? 0) + 1)
+  return students.map((s) => ({
+    label:
+      (counts.get(norm(s.displayName)) ?? 0) > 1
+        ? `${s.displayName} (${s.userLogin})`
+        : s.displayName,
+    value: s.id
+  }))
+}

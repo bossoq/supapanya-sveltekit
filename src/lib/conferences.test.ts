@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatElapsed, joinConferences } from './conferences.js'
+import { formatElapsed, joinConferences, studentOptions } from './conferences.js'
 
 const conf = (name: string, startTime: string) => ({
   name,
@@ -37,5 +37,21 @@ describe('formatElapsed', () => {
   })
   it('never goes negative when clocks disagree', () => {
     expect(formatElapsed(start, (start - 10) * 1000)).toBe('0 วินาที')
+  })
+})
+
+describe('studentOptions', () => {
+  it('keys students by id and adds the username only to repeated names', () => {
+    expect(
+      studentOptions([
+        { id: 1, displayName: 'ต้น', userLogin: 'ton1' },
+        { id: 2, displayName: 'ต้น ', userLogin: 'ton2' },
+        { id: 3, displayName: 'ฝน', userLogin: 'fon' }
+      ])
+    ).toEqual([
+      { label: 'ต้น (ton1)', value: 1 },
+      { label: 'ต้น  (ton2)', value: 2 },
+      { label: 'ฝน', value: 3 }
+    ])
   })
 })

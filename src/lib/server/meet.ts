@@ -8,9 +8,10 @@ import {
   SERVICE_SUBJECT
 } from '$app/env/private'
 import { prisma } from './db.js'
+import { cachedLoader } from './ttlCache.js'
 import { joinConferences, type ActiveConference } from '../conferences.js'
 
-export const createMeetAuth = () => {
+const createMeetAuth = () => {
   const auth = new JWT({
     email: SERVICE_CLIENT_EMAIL,
     key: SERVICE_PRIVATE_KEY,
@@ -26,10 +27,22 @@ export const createMeetAuth = () => {
   return auth
 }
 
+// One auth client and one pair of gRPC clients per server instance, created on first use: the
+// auth client keeps its access token until it expires instead of exchanging a new one per call.
+let auth: JWT | undefined
+let clients: { records: ConferenceRecordsServiceClient; spaces: SpacesServiceClient } | undefined
+
+export const meetAuth = () => (auth ??= createMeetAuth())
+
+const meetClients = () =>
+  (clients ??= {
+    records: new ConferenceRecordsServiceClient({ authClient: meetAuth() }),
+    spaces: new SpacesServiceClient({ authClient: meetAuth() })
+  })
+
 /** Meetings running now on the service account, with their spaces looked up in parallel. */
-export const listActiveConferences = async (auth: JWT): Promise<ActiveConference[]> => {
-  const records = new ConferenceRecordsServiceClient({ authClient: auth })
-  const spaces = new SpacesServiceClient({ authClient: auth })
+const listActiveConferences = async (): Promise<ActiveConference[]> => {
+  const { records, spaces } = meetClients()
   const [conferences] = await records.listConferenceRecords({ filter: 'end_time IS NULL' })
   const results = await Promise.allSettled(
     conferences
@@ -48,10 +61,17 @@ export const listActiveConferences = async (auth: JWT): Promise<ActiveConference
   return results.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []))
 }
 
+// Every open /live tab polls, all as the same impersonated Google user, so the list is shared for
+// a few seconds per instance rather than fetched per request (Meet's per-user quota).
+const activeConferences = cachedLoader(listActiveConferences, 15_000)
+
+/** Forget the cached list, e.g. after creating a class, so the next poll asks Meet again. */
+export const clearActiveConferences = () => activeConferences.clear()
+
 /** The running classes this user may join: app-created rooms, and for students only their own. */
 export const visibleConferences = async (user: UserInfo): Promise<Conference[]> => {
   if (!user.meta.live && !user.meta.isAdmin) return []
-  const conferences = await listActiveConferences(createMeetAuth())
+  const conferences = await activeConferences.get()
   if (conferences.length === 0) return []
   const spaces = await prisma.videoProcess.findMany({
     where: {
@@ -63,21 +83,20 @@ export const visibleConferences = async (user: UserInfo): Promise<Conference[]> 
   return joinConferences(conferences, spaces)
 }
 
-export const createSpace = async (auth: JWT) => {
-  const client = new SpacesServiceClient({ authClient: auth })
-  const [space] = await client.createSpace({
+export const createSpace = async () => {
+  const [space] = await meetClients().spaces.createSpace({
     space: { config: { accessType: 2, entryPointAccess: 1 } }
   })
   return space
 }
 
 /** Asks Workspace Events to report the recording to Pub/Sub; true when the subscription was made. */
-export const subscribeRecording = async (auth: JWT, spaceName: string) => {
+export const subscribeRecording = async (spaceName: string) => {
   const response = await fetch('https://workspaceevents.googleapis.com/v1/subscriptions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${(await auth.getAccessToken()).token}`
+      Authorization: `Bearer ${(await meetAuth().getAccessToken()).token}`
     },
     body: JSON.stringify({
       targetResource: `//meet.googleapis.com/${spaceName}`,
