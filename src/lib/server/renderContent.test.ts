@@ -36,6 +36,12 @@ describe('renderContent', () => {
     expect(html).toContain('alt="a&quot;b"')
   })
 
+  it('lazy-loads images', () => {
+    const html = renderContent(doc({ type: 'image', attrs: { src: 'https://img.example/a.webp' } }))
+    expect(html).toContain('loading="lazy"')
+    expect(html).toContain('decoding="async"')
+  })
+
   it('drops javascript: links', () => {
     const html = renderContent(
       doc({

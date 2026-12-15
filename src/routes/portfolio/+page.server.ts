@@ -1,6 +1,5 @@
-import { VOD_SIGNING_SECRET } from '$app/env/private'
 import { prisma } from '#lib/server/db.js'
-import { signVodBaseUrl } from '#lib/server/vodSign.js'
+import { signVod } from '#lib/server/vod.js'
 import type { PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async () => {
@@ -26,7 +25,7 @@ export const load: PageServerLoad = async () => {
         return {
           id: Number(video.id),
           title: video.name,
-          url: signVodBaseUrl(video.baseUrl, VOD_SIGNING_SECRET),
+          url: signVod(video.baseUrl),
           fileType: video.fileType
         }
       })
