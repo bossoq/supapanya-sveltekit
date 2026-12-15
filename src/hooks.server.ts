@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit'
-import type { Handle } from '@sveltejs/kit/hooks'
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks'
 import { sequence } from '@sveltejs/kit/hooks'
 import { prisma } from '#lib/server/db.js'
 import {
@@ -10,6 +10,7 @@ import {
 } from '#lib/server/jwt.js'
 import { needsRefresh, SESSION_COOKIE, sessionUser } from '#lib/server/session.js'
 import { decideAccess } from '#lib/server/access.js'
+import { isDatabaseUnavailable, OUTAGE_MESSAGE } from '#lib/server/dbErrors.js'
 
 const select = {
   id: true,
@@ -58,11 +59,11 @@ const session: Handle = async ({ event, resolve }) => {
       if (access.action === 'allow') return gate({ event, resolve })
       if (access.action === 'unauthorized') {
         return Response.json(
-          { success: false, message: 'Service temporarily unavailable' },
+          { success: false, message: OUTAGE_MESSAGE },
           { status: 503, headers: { 'retry-after': '30' } }
         )
       }
-      error(503, 'Service temporarily unavailable')
+      error(503, OUTAGE_MESSAGE)
     }
     const user = claims ? sessionUser(claims, row) : null
     if (claims && user) {
@@ -81,6 +82,10 @@ const session: Handle = async ({ event, resolve }) => {
 const securityHeaders: Handle = async ({ event, resolve }) => {
   const response = await resolve(event)
   try {
+    // ask clients and crawlers to come back later rather than treat an outage as a broken page
+    if (response.status === 503 && !response.headers.has('retry-after')) {
+      response.headers.set('retry-after', '30')
+    }
     response.headers.set('X-Content-Type-Options', 'nosniff')
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
     response.headers.set('X-Frame-Options', 'DENY')
@@ -95,3 +100,14 @@ const securityHeaders: Handle = async ({ event, resolve }) => {
 }
 
 export const handle = sequence(securityHeaders, session)
+
+// A load, action or endpoint that can't reach the database answers 503 with the outage message
+// (shown by +error.svelte) instead of a generic 500. Everything else keeps SvelteKit's defaults.
+export const handleError: HandleServerError = ({ error, kind, event }) => {
+  if (kind !== 'unknown') return
+  if (isDatabaseUnavailable(error)) {
+    console.error('database unavailable', event.url.pathname, error)
+    return { status: 503, message: OUTAGE_MESSAGE }
+  }
+  console.error(error)
+}

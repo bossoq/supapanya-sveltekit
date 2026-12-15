@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ศุภปัญญา | %sveltekit.status%</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <style>
+      /* Static fallback, shown when the app can't render its own error page (for example while
+         the database is down). No scripts or app CSS: everything it needs is here. */
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Noto Sans Thai',
+          sans-serif;
+        background: #f9fafb;
+        color: #1f2937;
+        text-align: center;
+        padding: 1.5rem;
+        box-sizing: border-box;
+      }
+      .status {
+        font-size: 3.75rem;
+        font-weight: 700;
+        color: #14b8a6;
+        margin: 0 0 1rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0 0 0.5rem;
+      }
+      p {
+        color: #6b7280;
+        margin: 0 0 1.5rem;
+      }
+      a {
+        display: inline-block;
+        color: #fff;
+        background: #14b8a6;
+        border-radius: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        margin: 0 0.25rem;
+      }
+      a:hover {
+        background: #0f766e;
+      }
+      .brand {
+        margin-top: 2.5rem;
+        color: #1e3d59;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="status">%sveltekit.status%</p>
+      <h1>ขออภัย ระบบขัดข้องชั่วคราว</h1>
+      <p>%sveltekit.error.message%</p>
+      <a href="">ลองอีกครั้ง</a>
+      <a href="/">กลับหน้าหลัก</a>
+      <div class="brand">ศุภปัญญา</div>
+    </main>
+  </body>
+</html>
