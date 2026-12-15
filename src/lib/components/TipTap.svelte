@@ -44,6 +44,8 @@
   let link = ''
   let file: File | undefined
   let filePath = ''
+  // alt text for the image being uploaded; screen readers read it, so describe what the image shows
+  let imageAlt = ''
 
   onMount(() => {
     editor = new Editor({
@@ -374,6 +376,22 @@
       isDisable: () => false
     },
     {
+      icon: 'image-edit-line',
+      title: 'คำอธิบายภาพ (alt)',
+      action: () => {
+        const current = (editor.getAttributes('image').alt as string | null) ?? ''
+        const next = window.prompt('คำอธิบายภาพสำหรับผู้ใช้โปรแกรมอ่านหน้าจอ', current)
+        if (next === null) return
+        editor
+          .chain()
+          .focus()
+          .updateAttributes('image', { alt: next.trim() || null })
+          .run()
+      },
+      isActive: () => false,
+      isDisable: () => !editor.isActive('image')
+    },
+    {
       icon: 'divider',
       title: 'Divider',
       action: () => null,
@@ -440,7 +458,13 @@
       uploading = true
       try {
         const image = await uploadImage(file, 'full')
-        if (image) editor.chain().focus().setImage({ src: image }).run()
+        if (image) {
+          editor
+            .chain()
+            .focus()
+            .setImage({ src: image, alt: imageAlt.trim() || undefined })
+            .run()
+        }
       } finally {
         uploading = false
       }
@@ -448,6 +472,7 @@
     showEditPicture = false
     file = undefined
     filePath = ''
+    imageAlt = ''
   }
 </script>
 
@@ -499,6 +524,14 @@
       file = (e.target as HTMLInputElement).files?.[0]
     }}
     bind:value={filePath}
+  />
+  <input
+    type="text"
+    placeholder="คำอธิบายภาพ (alt)"
+    aria-label="คำอธิบายภาพ (alt)"
+    maxlength="300"
+    class="w-full p-1 bg-gray-800 text-white border-b border-gray-600"
+    bind:value={imageAlt}
   />
   <button
     type="button"
