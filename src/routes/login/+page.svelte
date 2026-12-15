@@ -74,12 +74,12 @@
           <button
             type="submit"
             disabled={busy}
-            class="w-full text-white bg-teal-500 hover:bg-teal-700 focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-60"
+            class="btn-primary w-full focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-60"
             >{busy ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</button
           >
         </form>
         {#if form && form.message}
-          <div class="text-red-500 text-sm font-medium" role="alert">
+          <div class="text-red-600 text-sm font-medium" role="alert">
             {form.message}
           </div>
         {/if}

@@ -50,9 +50,7 @@
 <div class="container mx-auto px-4 py-6 flex flex-col gap-4">
   <div class="flex flex-wrap items-center gap-4 justify-between">
     <h1 class="text-2xl md:text-3xl font-bold text-gray-800">จัดการผู้ใช้</h1>
-    <a href="/register" class="{btn} bg-teal-500 text-white border-teal-500 hover:bg-teal-700"
-      >สร้างบัญชีใหม่</a
-    >
+    <a href="/register" class="btn-primary {btn}">สร้างบัญชีใหม่</a>
   </div>
   {#if credentials}
     <div class="flex flex-col gap-2 max-w-xl">

@@ -6,6 +6,34 @@
   --color-blue-light-key: #41bfd0;
   --color-blue-dark-key: #1e3d59;
   --color-green-light-key: #60ceb0;
+  /* derived from the brand colors for text and surfaces that must meet WCAG AA contrast */
+  --color-blue-key-strong: #268899;
+  --color-blue-light-key-hover: #76d5df;
+  --color-blue-tint: #e8f8fa;
+  --color-blue-tint-strong: #d4f2f6;
+  --color-green-key-strong: #2c8979;
+  --color-green-tint: #e8faf4;
+}
+
+/* Buttons: navy text on the brand cyan (5.1:1); quiet for repeated per-row actions (10.3:1) */
+@utility btn-primary {
+  background-color: var(--color-blue-light-key);
+  color: var(--color-blue-dark-key);
+  border: 1px solid var(--color-blue-dark-key);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-blue-light-key-hover);
+  }
+}
+
+@utility btn-quiet {
+  background-color: var(--color-blue-tint);
+  color: var(--color-blue-dark-key);
+  border: 1px solid var(--color-blue-dark-key);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-blue-tint-strong);
+  }
 }
 
 /* Centre the container with a side gutter on every page (v4 dropped v3's center/padding options) */

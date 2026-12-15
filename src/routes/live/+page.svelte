@@ -122,7 +122,7 @@
             href={meetingUri}
             target="_blank"
             rel="noopener noreferrer"
-            class="p-2 text-center text-md md:text-lg text-white bg-blue-500 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200"
+            class="p-2 text-center text-md md:text-lg text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200"
             onclick={() => (modalViewed = false)}
           >
             เข้าห้องเรียน
@@ -158,7 +158,7 @@
           />
           <button
             type="submit"
-            class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200 disabled:cursor-wait disabled:opacity-60"
+            class="btn-primary p-2 my-2 text-md md:text-lg rounded-lg transition-all ease-in-out duration-200 disabled:cursor-wait disabled:opacity-60"
             disabled={isCreating}
           >
             {isCreating ? 'กำลังสร้างห้องเรียน...' : 'สร้างห้องเรียน'}
@@ -179,13 +179,13 @@
           {conferences.length === 0 ? 'ไม่มีห้องเรียนเปิดอยู่ในขณะนี้' : 'กรุณาเลือกห้องเรียน'}
         </h1>
         <button
-          class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200"
+          class="btn-quiet p-2 my-2 text-md md:text-lg rounded-lg transition-all ease-in-out duration-200"
           disabled={isRefreshing}
           onclick={refreshData}
           aria-label="โหลดรายการห้องเรียนใหม่"
         >
           <svg
-            class="aspect-square w-6 text-white {isRefreshing ? 'animate-spin' : ''}"
+            class="aspect-square w-6 {isRefreshing ? 'animate-spin' : ''}"
             fill="currentColor"
             aria-hidden="true"
           >
@@ -195,7 +195,7 @@
         <div class="flex-1"></div>
         {#if user.meta.isAdmin}
           <button
-            class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200"
+            class="btn-primary p-2 my-2 text-md md:text-lg rounded-lg transition-all ease-in-out duration-200"
             onclick={openModal}
           >
             สร้างห้องเรียนใหม่
@@ -213,7 +213,7 @@
             href={conference.meetingUri}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-center p-2 my-2 text-md md:text-lg text-white bg-blue-500 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200"
+            class="text-center p-2 my-2 text-md md:text-lg text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all ease-in-out duration-200"
           >
             <h2 class="font-semibold">ห้องเรียน {conference.className}</h2>
             <p class="text-sm text-gray-100">ผู้สอน: {conference.teacher}</p>

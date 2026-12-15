@@ -521,7 +521,7 @@
     id="link"
     type="url"
     pattern="https://.*"
-    class="w-full p-1 bg-gray-800 text-white invalid:text-red-500"
+    class="w-full p-1 bg-gray-800 text-white invalid:text-red-400"
     bind:value={link}
   />
   <button
@@ -554,7 +554,7 @@
     id="file"
     type="file"
     accept="image/png, image/jpeg, image/jpg, image/webp"
-    class="w-full p-1 bg-gray-800 text-white invalid:text-red-500"
+    class="w-full p-1 bg-gray-800 text-white invalid:text-red-400"
     onchange={(e) => {
       file = (e.target as HTMLInputElement).files?.[0]
     }}

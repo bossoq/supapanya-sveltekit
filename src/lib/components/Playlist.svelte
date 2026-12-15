@@ -39,7 +39,7 @@
       bind:value={search}
       oninput={handleSearch}
     />
-    <button class="p-2 bg-teal-500 text-white rounded-sm" onclick={handleSort} aria-label="sort">
+    <button class="btn-quiet p-2 rounded-sm" onclick={handleSort} aria-label="sort">
       <svg class="aspect-square w-5" fill="currentColor">
         <use xlink:href="{remixiconUrl}#ri-{sortAsc ? 'sort-desc' : 'sort-asc'}" />
       </svg>

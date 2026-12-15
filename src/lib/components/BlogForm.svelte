@@ -193,7 +193,7 @@
       {#if blog.postPicture}
         <button
           type="button"
-          class="bg-red-400 text-white p-1 hover:bg-red-700 transition-all ease-in-out duration-300"
+          class="rounded-md border border-red-700 bg-red-50 text-red-700 p-1 hover:bg-red-100 transition-all ease-in-out duration-300"
           aria-label="ลบรูปภาพตัวอย่าง"
           onclick={() => (blog.postPicture = null)}
         >
@@ -259,7 +259,7 @@
     <button
       type="submit"
       disabled={saving || uploading}
-      class="bg-teal-500 text-white p-3 rounded-sm hover:bg-teal-700 transition-all ease-in-out duration-300 disabled:opacity-60 disabled:cursor-wait"
+      class="btn-primary p-3 rounded-sm transition-all ease-in-out duration-300 disabled:opacity-60 disabled:cursor-wait"
     >
       {saving ? 'กำลังบันทึก...' : isNew ? 'เผยแพร่บทความ' : 'บันทึก'}
     </button>

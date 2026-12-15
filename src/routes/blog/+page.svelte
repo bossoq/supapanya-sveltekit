@@ -64,7 +64,7 @@
       <section class="flex flex-row justify-center items-center">
         <button
           type="button"
-          class="mr-2 inline-flex items-center rounded-lg bg-teal-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-teal-800 focus:outline-hidden focus:ring-2 focus:ring-teal-300"
+          class="btn-primary mr-2 inline-flex items-center rounded-lg px-5 py-2.5 text-center text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-teal-300"
           onclick={handleDeleteConfirm}
         >
           ยืนยัน
@@ -84,7 +84,7 @@
       <section class="flex justify-end mb-4">
         <a
           href="/blog/new"
-          class="inline-flex items-center gap-1 bg-teal-500 text-white px-3 py-2 rounded-lg hover:bg-teal-700 transition-all ease-in-out duration-300"
+          class="btn-primary inline-flex items-center gap-1 px-3 py-2 rounded-lg transition-all ease-in-out duration-300"
         >
           <svg class="aspect-square w-5" fill="currentColor" aria-hidden="true">
             <use xlink:href="{remixiconUrl}#ri-add-line" />
@@ -132,7 +132,7 @@
             {#if user?.meta.isAdmin}
               <div class="flex flex-row items-center justify-end gap-1 flex-1">
                 <a
-                  class="bg-amber-400 text-white p-1 hover:bg-amber-700 transition-all ease-in-out duration-300"
+                  class="rounded-md border border-blue-dark-key bg-blue-tint text-blue-dark-key p-1 hover:bg-blue-tint-strong transition-all ease-in-out duration-300"
                   aria-label="แก้ไขบทความ {blog.postTitle}"
                   href="/blog/{blog.id}/edit"
                 >
@@ -142,7 +142,7 @@
                 </a>
                 <button
                   type="button"
-                  class="bg-red-400 text-white p-1 hover:bg-red-700 transition-all ease-in-out duration-300"
+                  class="rounded-md border border-red-700 bg-red-50 text-red-700 p-1 hover:bg-red-100 transition-all ease-in-out duration-300"
                   aria-label="ลบบทความ {blog.postTitle}"
                   onclick={() => handleDeleteButton(blog.id)}
                 >
@@ -191,7 +191,7 @@
               </div>
               <button
                 type="button"
-                class="self-start md:self-center rounded-lg bg-teal-500 px-3 py-2 text-white hover:bg-teal-700 disabled:opacity-60 disabled:cursor-wait"
+                class="btn-quiet self-start md:self-center rounded-lg px-3 py-2 disabled:opacity-60 disabled:cursor-wait"
                 disabled={restoring !== null}
                 aria-label="กู้คืนบทความ {post.postTitle}"
                 onclick={() => handleRestore(post)}
