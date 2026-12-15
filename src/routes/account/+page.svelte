@@ -21,7 +21,7 @@
     <div class="w-full bg-white rounded-lg shadow-sm sm:max-w-md p-6 sm:p-8 space-y-4">
       <h1 class="text-xl font-bold text-gray-800 md:text-2xl">บัญชีของฉัน</h1>
       <p class="text-gray-600">
-        {data.user.displayName} <span class="text-gray-400">@{data.user.userLogin}</span>
+        {data.user.displayName} <span class="text-gray-500">@{data.user.userLogin}</span>
       </p>
       {#if data.user.temporaryPassword}
         <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
@@ -96,7 +96,7 @@
         <button
           type="submit"
           disabled={busy}
-          class="w-full text-white bg-teal-500 hover:bg-teal-700 focus:ring-4 focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-60"
+          class="btn-primary w-full focus:ring-4 focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-60"
         >
           {busy ? 'กำลังบันทึก...' : 'เปลี่ยนรหัสผ่าน'}
         </button>

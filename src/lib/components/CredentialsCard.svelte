@@ -32,7 +32,7 @@
     <button
       type="button"
       onclick={copy}
-      class="rounded-lg bg-teal-500 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
+      class="btn-primary rounded-lg px-4 py-2 text-sm font-medium"
     >
       {copied ? 'คัดลอกแล้ว ✓' : 'คัดลอกข้อความ'}
     </button>

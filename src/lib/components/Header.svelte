@@ -122,9 +122,11 @@
 
   // one color class per state, so the result doesn't depend on Tailwind's class order
   const itemClass =
-    'w-full text-left md:w-auto transition-colors rounded p-1 border-4 border-transparent hover:bg-gray-50 hover:text-green-light-key hover:border-b-green-light-key focus-visible:bg-gray-50 focus-visible:text-green-light-key whitespace-nowrap'
+    'w-full text-left md:w-auto transition-colors rounded p-1 border-4 border-transparent hover:bg-green-tint hover:text-blue-dark-key hover:border-b-green-key-strong focus-visible:bg-green-tint focus-visible:text-blue-dark-key whitespace-nowrap'
   const stateClass = (active: boolean) =>
-    active ? 'text-green-light-key border-b-green-light-key' : 'text-gray-800'
+    active
+      ? 'bg-green-tint text-blue-dark-key font-semibold border-b-green-key-strong'
+      : 'text-gray-800'
   const itemKey = (item: Item) =>
     item.type === 'dropdown' ? item.id : item.type === 'link' ? item.link : 'logout'
 </script>
@@ -133,10 +135,15 @@
 
 <!-- below modals and toasts so dialogs cover the header -->
 <header class="w-full sticky top-0 z-30 bg-white">
-  <div class="flex w-full h-8 sm:h-10 bg-blue-light-key text-white justify-center items-center">
+  <div
+    class="flex w-full h-8 sm:h-10 bg-blue-tint text-blue-dark-key border-b-2 border-blue-light-key justify-center items-center"
+  >
     <div class="flex flex-row gap-6 container w-full items-center">
       <div class="flex flex-row gap-6 mr-auto items-center">
-        <a href="tel:+66622256359" class="flex flex-row gap-2 items-center text-sm sm:text-lg">
+        <a
+          href="tel:+66622256359"
+          class="flex flex-row gap-2 items-center text-sm sm:text-lg hover:underline"
+        >
           <svg class="aspect-square w-6" fill="currentColor" aria-hidden="true">
             <use xlink:href="{remixiconUrl}#ri-phone-fill" />
           </svg>
@@ -144,7 +151,7 @@
         </a>
         <a
           href="mailto:kittipos@picturo.us"
-          class="hidden sm:flex flex-row gap-2 items-center text-sm sm:text-lg"
+          class="hidden sm:flex flex-row gap-2 items-center text-sm sm:text-lg hover:underline"
         >
           <svg class="aspect-square w-6" fill="currentColor" aria-hidden="true">
             <use xlink:href="{remixiconUrl}#ri-mail-fill" />
@@ -157,7 +164,7 @@
           href="https://www.facebook.com/supapanyaik"
           target="_blank"
           rel="noreferrer"
-          class="flex flex-row gap-2 items-center text-sm sm:text-lg"
+          class="flex flex-row gap-2 items-center text-sm sm:text-lg hover:underline"
         >
           <svg class="aspect-square w-6" fill="currentColor" aria-hidden="true">
             <use xlink:href="{remixiconUrl}#ri-facebook-circle-fill" />

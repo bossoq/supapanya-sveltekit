@@ -143,7 +143,7 @@
     <h1 class="text-2xl md:text-4xl text-gray-800 font-bold">จัดการ VOD</h1>
 
     {#if (form as { message?: string } | null)?.message}
-      <div class="text-red-500 text-sm font-medium bg-red-50 rounded-lg p-3">
+      <div class="text-red-700 text-sm font-medium bg-red-50 rounded-lg p-3">
         {(form as { message?: string }).message}
       </div>
     {/if}
@@ -155,7 +155,7 @@
         placeholder="ค้นหาชื่อ, URL, หรือ ID..."
         class="w-full max-w-sm bg-gray-50 border border-gray-300 text-gray-800 rounded-lg px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500 outline-hidden"
       />
-      <span class="text-sm text-gray-400 whitespace-nowrap">{sorted.length} รายการ</span>
+      <span class="text-sm text-gray-500 whitespace-nowrap">{sorted.length} รายการ</span>
       <button
         type="button"
         on:click={() => {
@@ -164,7 +164,7 @@
           newVideoSelectId = ''
           creating = true
         }}
-        class="ml-auto text-sm px-4 py-2 rounded-lg bg-teal-500 text-white hover:bg-teal-700 transition-colors whitespace-nowrap"
+        class="btn-primary ml-auto text-sm px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
       >
         + เพิ่ม VOD
       </button>
@@ -180,7 +180,7 @@
                 on:click={() => toggleSort('id')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                ID <span class={sortCol === 'id' ? 'text-teal-500' : 'text-gray-300'}
+                ID <span class={sortCol === 'id' ? 'text-teal-700' : 'text-gray-500'}
                   >{sortIcon('id')}</span
                 >
               </button>
@@ -191,7 +191,7 @@
                 on:click={() => toggleSort('name')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                ชื่อ <span class={sortCol === 'name' ? 'text-teal-500' : 'text-gray-300'}
+                ชื่อ <span class={sortCol === 'name' ? 'text-teal-700' : 'text-gray-500'}
                   >{sortIcon('name')}</span
                 >
               </button>
@@ -202,7 +202,7 @@
                 on:click={() => toggleSort('baseUrl')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                Base URL <span class={sortCol === 'baseUrl' ? 'text-teal-500' : 'text-gray-300'}
+                Base URL <span class={sortCol === 'baseUrl' ? 'text-teal-700' : 'text-gray-500'}
                   >{sortIcon('baseUrl')}</span
                 >
               </button>
@@ -213,7 +213,7 @@
                 on:click={() => toggleSort('datetime')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                วันที่ <span class={sortCol === 'datetime' ? 'text-teal-500' : 'text-gray-300'}
+                วันที่ <span class={sortCol === 'datetime' ? 'text-teal-700' : 'text-gray-500'}
                   >{sortIcon('datetime')}</span
                 >
               </button>
@@ -224,7 +224,7 @@
                 on:click={() => toggleSort('fileType')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                ประเภท <span class={sortCol === 'fileType' ? 'text-teal-500' : 'text-gray-300'}
+                ประเภท <span class={sortCol === 'fileType' ? 'text-teal-700' : 'text-gray-500'}
                   >{sortIcon('fileType')}</span
                 >
               </button>
@@ -235,7 +235,7 @@
                 on:click={() => toggleSort('allowAll')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                เปิดทั้งหมด <span class={sortCol === 'allowAll' ? 'text-teal-500' : 'text-gray-300'}
+                เปิดทั้งหมด <span class={sortCol === 'allowAll' ? 'text-teal-700' : 'text-gray-500'}
                   >{sortIcon('allowAll')}</span
                 >
               </button>
@@ -247,7 +247,7 @@
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
                 ผู้เข้าถึง <span
-                  class={sortCol === 'accessCount' ? 'text-teal-500' : 'text-gray-300'}
+                  class={sortCol === 'accessCount' ? 'text-teal-700' : 'text-gray-500'}
                   >{sortIcon('accessCount')}</span
                 >
               </button>
@@ -277,9 +277,9 @@
               </td>
               <td class="px-4 py-3 text-center">
                 {#if video.allowAll}
-                  <span class="text-green-600">&#10003;</span>
+                  <span class="text-green-700">&#10003;</span>
                 {:else}
-                  <span class="text-red-400">&#10007;</span>
+                  <span class="text-red-600">&#10007;</span>
                 {/if}
               </td>
               <td class="px-4 py-3">
@@ -288,7 +288,7 @@
                     >ทุกคน</span
                   >
                 {:else if video.videoAccess.length === 0}
-                  <span class="px-2 py-0.5 rounded-sm text-xs bg-red-100 text-red-500">ไม่มี</span>
+                  <span class="px-2 py-0.5 rounded-sm text-xs bg-red-100 text-red-700">ไม่มี</span>
                 {:else}
                   <div class="flex flex-wrap gap-1">
                     {#each video.videoAccess.slice(0, 2) as a}
@@ -297,7 +297,7 @@
                       >
                     {/each}
                     {#if video.videoAccess.length > 2}
-                      <span class="text-xs text-gray-400">+{video.videoAccess.length - 2}</span>
+                      <span class="text-xs text-gray-500">+{video.videoAccess.length - 2}</span>
                     {/if}
                   </div>
                 {/if}
@@ -306,7 +306,7 @@
                 <button
                   type="button"
                   on:click={() => startEdit(video)}
-                  class="text-xs px-3 py-1.5 rounded-sm bg-teal-500 text-white hover:bg-teal-700 transition-colors"
+                  class="btn-quiet text-xs px-3 py-1.5 rounded-sm transition-colors"
                 >
                   แก้ไข
                 </button>
@@ -315,7 +315,7 @@
           {/each}
           {#if sorted.length === 0}
             <tr>
-              <td colspan="8" class="px-4 py-8 text-center text-gray-400">
+              <td colspan="8" class="px-4 py-8 text-center text-gray-500">
                 {search ? 'ไม่พบรายการที่ตรงกับการค้นหา' : 'ไม่มีข้อมูล VOD'}
               </td>
             </tr>
@@ -340,7 +340,7 @@
         <button
           type="button"
           on:click={cancelEdit}
-          class="text-gray-400 hover:text-gray-700 text-xl leading-none"
+          class="text-gray-500 hover:text-gray-700 text-xl leading-none"
           aria-label="ปิด"
         >
           &times;
@@ -405,7 +405,7 @@
             id="allowAll"
             name="allowAll"
             bind:checked={editing.allowAll}
-            class="w-4 h-4 rounded-sm accent-teal-500"
+            class="w-4 h-4 rounded-sm accent-teal-700"
           />
           <label for="allowAll" class="text-sm font-medium text-gray-700">เปิดให้ทุกคนดู</label>
         </div>
@@ -416,14 +416,14 @@
           <p class="text-sm font-medium text-gray-700">ผู้ที่เข้าถึงได้</p>
 
           {#if editing.videoAccess.length === 0}
-            <p class="text-sm text-gray-400 italic">ยังไม่มีผู้ใช้ที่เข้าถึงได้</p>
+            <p class="text-sm text-gray-500 italic">ยังไม่มีผู้ใช้ที่เข้าถึงได้</p>
           {:else}
             <div class="flex flex-col gap-1 max-h-40 overflow-y-auto">
               {#each editing.videoAccess as access (access.userId)}
                 <div class="flex items-center justify-between bg-gray-50 rounded-sm px-3 py-2">
                   <span class="text-sm text-gray-700">
                     {access.displayName}
-                    <span class="text-xs text-gray-400">(@{access.userLogin})</span>
+                    <span class="text-xs text-gray-500">(@{access.userLogin})</span>
                   </span>
                   <form
                     method="post"
@@ -438,7 +438,7 @@
                     <input type="hidden" name="userId" value={access.userId} />
                     <button
                       type="submit"
-                      class="text-xs text-red-400 hover:text-red-600 transition-colors ml-4"
+                      class="text-xs text-red-600 hover:text-red-800 transition-colors ml-4"
                     >
                       ลบ
                     </button>
@@ -470,13 +470,13 @@
               </select>
               <button
                 type="submit"
-                class="px-3 py-2 rounded-lg text-sm font-medium text-white bg-teal-500 hover:bg-teal-700 transition-colors whitespace-nowrap"
+                class="btn-quiet px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
               >
                 เพิ่มสิทธิ์
               </button>
             </form>
           {:else if editing.videoAccess.length > 0}
-            <p class="text-xs text-gray-400">ผู้ใช้ทุกคนได้รับสิทธิ์แล้ว</p>
+            <p class="text-xs text-gray-500">ผู้ใช้ทุกคนได้รับสิทธิ์แล้ว</p>
           {/if}
         </div>
       {/if}
@@ -515,7 +515,7 @@
           <button
             type="submit"
             form="update-form"
-            class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-teal-500 hover:bg-teal-700 transition-colors"
+            class="btn-primary px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
             บันทึก
           </button>
@@ -537,7 +537,7 @@
         <button
           type="button"
           on:click={() => (creating = false)}
-          class="text-gray-400 hover:text-gray-700 text-xl leading-none"
+          class="text-gray-500 hover:text-gray-700 text-xl leading-none"
           aria-label="ปิด"
         >
           &times;
@@ -601,7 +601,7 @@
             id="new-allowAll"
             name="allowAll"
             bind:checked={newVideo.allowAll}
-            class="w-4 h-4 rounded-sm accent-teal-500"
+            class="w-4 h-4 rounded-sm accent-teal-700"
           />
           <label for="new-allowAll" class="text-sm font-medium text-gray-700">เปิดให้ทุกคนดู</label>
         </div>
@@ -615,19 +615,19 @@
             {/each}
 
             {#if newVideoUsers.length === 0}
-              <p class="text-sm text-gray-400 italic">ยังไม่มีผู้ใช้ที่เข้าถึงได้</p>
+              <p class="text-sm text-gray-500 italic">ยังไม่มีผู้ใช้ที่เข้าถึงได้</p>
             {:else}
               <div class="flex flex-col gap-1 max-h-40 overflow-y-auto">
                 {#each newVideoUsers as user (user.id)}
                   <div class="flex items-center justify-between bg-gray-50 rounded-sm px-3 py-2">
                     <span class="text-sm text-gray-700">
                       {user.displayName}
-                      <span class="text-xs text-gray-400">(@{user.userLogin})</span>
+                      <span class="text-xs text-gray-500">(@{user.userLogin})</span>
                     </span>
                     <button
                       type="button"
                       on:click={() => removeNewVideoUser(user.id)}
-                      class="text-xs text-red-400 hover:text-red-600 transition-colors ml-4"
+                      class="text-xs text-red-600 hover:text-red-800 transition-colors ml-4"
                     >
                       ลบ
                     </button>
@@ -651,13 +651,13 @@
                   type="button"
                   on:click={addNewVideoUser}
                   disabled={!newVideoSelectId}
-                  class="px-3 py-2 rounded-lg text-sm font-medium text-white bg-teal-500 hover:bg-teal-700 disabled:opacity-40 transition-colors whitespace-nowrap"
+                  class="btn-quiet px-3 py-2 rounded-lg text-sm font-medium disabled:opacity-40 transition-colors whitespace-nowrap"
                 >
                   เพิ่มสิทธิ์
                 </button>
               </div>
             {:else}
-              <p class="text-xs text-gray-400">ผู้ใช้ทุกคนได้รับสิทธิ์แล้ว</p>
+              <p class="text-xs text-gray-500">ผู้ใช้ทุกคนได้รับสิทธิ์แล้ว</p>
             {/if}
           </div>
         {/if}
@@ -672,7 +672,7 @@
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-teal-500 hover:bg-teal-700 transition-colors"
+            class="btn-primary px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
             บันทึก
           </button>

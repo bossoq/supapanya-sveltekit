@@ -39,17 +39,23 @@
     >
       <div class="flex flex-col justify-center items-center h-full w-full gap-2">
         <h1
-          class="text-4xl md:text-6xl text-blue-light-key font-bold border-t-4 border-b-4 border-gray-400 p-4 w-11/12 text-center"
+          class="text-4xl md:text-6xl text-blue-light-key font-bold bg-blue-dark-key/80 rounded-lg px-6 py-4 mx-4 text-center"
         >
           สถาบันศุภปัญญาไอ.เค.
         </h1>
-        <p class="text-md md:text-2xl text-white italic font-light text-center">
+        <p
+          class="text-md md:text-2xl text-white italic font-light text-center text-shadow-md text-shadow-black/60"
+        >
           สถาบันกวดวิชาที่มีประสบการณ์การสอนกว่า 30 ปี ส่งต่อความสำเร็จให้นักเรียนจากรุ่นสู่รุ่น
         </p>
-        <p class="text-md md:text-2xl text-white italic font-light text-center">
+        <p
+          class="text-md md:text-2xl text-white italic font-light text-center text-shadow-md text-shadow-black/60"
+        >
           มั่นใจได้ว่าสถาบันศุภปัญญาไอ.เค. คือสถาบันกวดวิชาที่ดีที่สุดในย่านหนองแขม
         </p>
-        <p class="text-md md:text-2xl text-white italic font-light text-center">
+        <p
+          class="text-md md:text-2xl text-white italic font-light text-center text-shadow-md text-shadow-black/60"
+        >
           “วันนี้ระบบการสอนสดออนไลน์ของเราพร้อมแล้ว ด้วยความคมชัด Full HD พร้อมวิดีโอย้อนหลังกว่า <span
             class="underline">300</span
           > วิดีโอ”

@@ -13,7 +13,7 @@
       target="_blank"
       href="https://www.facebook.com/supapanyaik"
       rel="noreferrer"
-      class="flex flex-row gap-2 items-center hover:text-blue-light-key"
+      class="flex flex-row gap-2 items-center hover:text-cyan-700"
     >
       <svg class="aspect-square w-6" fill="currentColor" aria-hidden="true">
         <use xlink:href="{remixiconUrl}#ri-facebook-circle-fill" />

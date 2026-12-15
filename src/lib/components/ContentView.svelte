@@ -22,7 +22,7 @@
 
 {#if editable && content}
   <button
-    class="p-2 my-2 text-md md:text-lg text-white bg-teal-500 hover:bg-teal-700 rounded-lg transition-all ease-in-out duration-200"
+    class="btn-primary p-2 my-2 text-md md:text-lg rounded-lg transition-all ease-in-out duration-200"
     onclick={() => (editMode = !editMode)}>{editMode ? 'Normal Mode' : 'Edit Mode'}</button
   >
 {/if}
