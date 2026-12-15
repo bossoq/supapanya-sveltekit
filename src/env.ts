@@ -1,4 +1,5 @@
 import { defineEnvVars } from '@sveltejs/kit/env'
+import { jwtSecret } from '#lib/server/envRules.js'
 
 export const variables = defineEnvVars({
   PUBLIC_GOOGLE_ANALYTICS: { public: true, static: true },
@@ -7,7 +8,7 @@ export const variables = defineEnvVars({
   SERVICE_SUBJECT: { static: true },
   PUBSUB_TOPIC: { static: true },
   DATABASE_URL: { schema: (input) => input ?? '' },
-  JWT_SECRET: { static: true },
+  JWT_SECRET: { static: true, schema: jwtSecret },
   // Optional so the app still starts without them; image uploads fail until all five are set.
   R2_ACCOUNT_ID: { schema: (input) => input ?? '' },
   R2_ACCESS_KEY_ID: { schema: (input) => input ?? '' },

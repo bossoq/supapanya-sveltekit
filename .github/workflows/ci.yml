@@ -6,17 +6,22 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Placeholders only: nothing in CI talks to a real database or Google, so no repository
+    # secrets are needed (and none end up in the build output).
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/postgres' }}
-      JWT_SECRET: ${{ secrets.JWT_SECRET || 'dummy_secret_for_ci' }}
-      SERVICE_CLIENT_EMAIL: ${{ secrets.SERVICE_CLIENT_EMAIL || 'dummy@ci.com' }}
-      SERVICE_PRIVATE_KEY: ${{ secrets.SERVICE_PRIVATE_KEY || 'dummy_key' }}
-      SERVICE_SUBJECT: ${{ secrets.SERVICE_SUBJECT || 'dummy@ci.com' }}
-      PUBSUB_TOPIC: ${{ secrets.PUBSUB_TOPIC || 'dummy_topic' }}
-      PUBLIC_GOOGLE_ANALYTICS: ${{ secrets.PUBLIC_GOOGLE_ANALYTICS || 'G-DUMMY' }}
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      JWT_SECRET: ci-placeholder-secret-at-least-32-characters
+      SERVICE_CLIENT_EMAIL: dummy@ci.com
+      SERVICE_PRIVATE_KEY: dummy_key
+      SERVICE_SUBJECT: dummy@ci.com
+      PUBSUB_TOPIC: dummy_topic
+      PUBLIC_GOOGLE_ANALYTICS: G-DUMMY
 
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +48,6 @@ jobs:
         run: pnpm run check
 
       - name: Run tests
-
         run: pnpm test
 
       - name: Build

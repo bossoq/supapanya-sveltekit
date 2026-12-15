@@ -1,4 +1,4 @@
-import { redirect } from '@sveltejs/kit'
+import { error, redirect } from '@sveltejs/kit'
 import type { Handle } from '@sveltejs/kit/hooks'
 import { sequence } from '@sveltejs/kit/hooks'
 import { prisma } from '#lib/server/db.js'
@@ -45,9 +45,24 @@ const session: Handle = async ({ event, resolve }) => {
     try {
       row = claims ? await prisma.userTable.findUnique({ where: { id: claims.uid }, select }) : null
     } catch (e) {
-      // database unreachable: serve this request as anonymous but keep the cookie
+      // database unreachable: keep the cookie, and rather than treat a member as logged out (a
+      // login redirect or a 401), answer 503 wherever a login would be needed. Public pages are
+      // served as to an anonymous visitor.
       console.error('session lookup failed', e)
-      return gate({ event, resolve })
+      const access = decideAccess(
+        event.url.pathname,
+        event.url.search,
+        null,
+        event.route.id !== null
+      )
+      if (access.action === 'allow') return gate({ event, resolve })
+      if (access.action === 'unauthorized') {
+        return Response.json(
+          { success: false, message: 'Service temporarily unavailable' },
+          { status: 503, headers: { 'retry-after': '30' } }
+        )
+      }
+      error(503, 'Service temporarily unavailable')
     }
     const user = claims ? sessionUser(claims, row) : null
     if (claims && user) {

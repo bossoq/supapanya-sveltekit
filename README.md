@@ -36,7 +36,7 @@ pnpm dev
 | ---------------------- | ------------------------------------------------------- |
 | `DATABASE_URL`         | PostgreSQL connection string                            |
 | `DIRECT_URL`           | PostgreSQL direct connection (for migrations)           |
-| `JWT_SECRET`           | Secret key for signing JWT tokens                       |
+| `JWT_SECRET`           | Secret key for signing JWT tokens (32+ characters)      |
 | `SERVICE_CLIENT_EMAIL` | Google service account email (for Google Meet)          |
 | `SERVICE_PRIVATE_KEY`  | Google service account private key                      |
 | `SERVICE_SUBJECT`      | Google Workspace user to impersonate                    |
