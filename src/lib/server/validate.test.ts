@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  hasInlineImage,
+  INLINE_IMAGE_ERROR,
   isSlug,
   isTipTapDoc,
   isUniqueViolation,
@@ -113,6 +115,34 @@ describe('parseContentInput', () => {
       value: { postContent: doc }
     })
     expect(parseContentInput({ postContent: null }).ok).toBe(false)
+  })
+})
+
+describe('inline images', () => {
+  const withImage = (src: string) => ({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'image', attrs: { src } }] }]
+  })
+
+  it('finds data: images at any depth', () => {
+    expect(hasInlineImage(withImage('data:image/png;base64,AAAA'))).toBe(true)
+    expect(hasInlineImage(withImage(' DATA:image/png;base64,AAAA'))).toBe(true)
+    expect(hasInlineImage(withImage('https://images.supapanya.com/a.webp'))).toBe(false)
+    expect(hasInlineImage(doc)).toBe(false)
+  })
+
+  it('refuses to save them, with a message the editor can show', () => {
+    const inline = withImage('data:image/png;base64,AAAA')
+    expect(parseBlogInput({ blog: { ...blog, postContent: inline } }, { requireId: true })).toEqual(
+      {
+        ok: false,
+        error: INLINE_IMAGE_ERROR
+      }
+    )
+    expect(parseContentInput({ postContent: inline })).toEqual({
+      ok: false,
+      error: INLINE_IMAGE_ERROR
+    })
   })
 })
 

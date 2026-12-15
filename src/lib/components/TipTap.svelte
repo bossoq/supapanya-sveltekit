@@ -15,6 +15,7 @@
   import BubbleMenu from '@tiptap/extension-bubble-menu'
   import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import { uploadImage } from '#lib/api.js'
+  import { addToast } from '#lib/store.js'
 
   export let content: JSONContent = {
     type: 'doc',
@@ -134,7 +135,9 @@
             return ['img', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
           }
         }).configure({
-          allowBase64: true,
+          // pasted data: images would be stored inside the post; saving refuses them, and pasted
+          // image files are uploaded instead (handlePaste below)
+          allowBase64: false,
           HTMLAttributes: {
             class: 'object-cover'
           }
@@ -193,6 +196,26 @@
       ],
       content: content,
       editorProps: {
+        // an image file on the clipboard (a screenshot, "copy image") is uploaded like one picked
+        // with the image button; HTML with inline images (Word) pastes without them, with a note
+        handlePaste: (_view, event) => {
+          const data = event.clipboardData
+          if (!data) return false
+          const images = [...data.files].filter((f) => f.type.startsWith('image/'))
+          const html = data.getData('text/html')
+          if (images.length > 0 && !html) {
+            event.preventDefault()
+            void pasteImages(images)
+            return true
+          }
+          if (/<img[^>]+src=["']?data:/i.test(html)) {
+            addToast(
+              'รูปภาพที่วางมาพร้อมข้อความไม่ถูกนำเข้า กรุณาอัปโหลดรูปด้วยปุ่มรูปภาพ',
+              'error'
+            )
+          }
+          return false
+        },
         attributes: {
           class:
             'flex flex-col items-center border-2 border-gray-800 rounded-b-lg p-4 focus:outline-hidden text-gray-800'
@@ -453,6 +476,18 @@
     }
   ]
   let uploading = false
+  const pasteImages = async (images: File[]) => {
+    if (uploading) return
+    uploading = true
+    try {
+      for (const image of images) {
+        const src = await uploadImage(image, 'full')
+        if (src) editor.chain().focus().setImage({ src }).run()
+      }
+    } finally {
+      uploading = false
+    }
+  }
   const handleChangeFile = async () => {
     if (file && !uploading) {
       uploading = true

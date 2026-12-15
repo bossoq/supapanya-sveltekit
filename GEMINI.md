@@ -23,9 +23,9 @@ This project is a SvelteKit application designed for a website with blog, user m
 
 ### 2. Authentication & Authorization
 
-- Managed in `src/hooks.server.ts`.
+- Managed in `src/hooks.server.ts`, which acts on `decideAccess` in `src/lib/server/access.ts`.
 - Uses an `accessToken` cookie containing a JWT.
-- `publicPaths` and `adminPaths` are defined in `hooks.server.ts` to control access.
+- `publicPaths` and `adminPaths` are defined in `src/lib/server/access.ts` (see CLAUDE.md for the full session rules).
 - User information is available in `event.locals.user` for server-side logic.
 
 ### 3. Database (Prisma)

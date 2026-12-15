@@ -8,12 +8,11 @@
   let modalViewed = false
 
   const title = 'New Normal'
-  // the video server no longer serves the promo's MP4 files, only its HLS stream
-  const src: HLSSrc = {
-    src: 'https://vod.supapanya.com/NewNormal_Promote-FullHD/index.m3u8',
-    type: 'application/x-mpegurl'
-  }
-  const poster = 'https://vod.supapanya.com/NewNormal_Promote-FullHD/cover.jpg'
+  // signed folder URLs from the loader; the video server no longer serves the promo's MP4 files,
+  // only its HLS stream
+  $: promo = data.props.promo
+  $: src = { src: `${promo.intro}/index.m3u8`, type: 'application/x-mpegurl' } satisfies HLSSrc
+  $: poster = `${promo.intro}/cover.jpg`
 
   const handleVideoModal = (e: Event) => {
     e.preventDefault()
@@ -67,7 +66,7 @@
       >
         <span class="w-full overflow-hidden">
           <img
-            src="https://vod.supapanya.com/NewNormal_Promote-FullHD/cover.jpg"
+            src="{promo.intro}/cover.jpg"
             alt="ภาพปกวิดีโอ New Normal Supapanya"
             class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
           />
@@ -77,7 +76,7 @@
       <a class="group gap-1 flex flex-col justify-center items-center" href="/studytips">
         <span class="w-full overflow-hidden">
           <img
-            src="https://vod.supapanya.com/Factorial-ForHLS+Dash/cover.jpg"
+            src="{promo.studytips}/cover.jpg"
             alt="ภาพปกวิดีโอเกร็ดความรู้"
             class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
           />
@@ -87,7 +86,7 @@
       <a class="group gap-1 flex flex-col justify-center items-center" href="/portfolio">
         <span class="w-full overflow-hidden">
           <img
-            src="https://vod.supapanya.com/M4-20-HLSNew/cover.jpg"
+            src="{promo.portfolio}/cover.jpg"
             alt="ภาพปกวิดีโอความสำเร็จของนักเรียน"
             class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
           />

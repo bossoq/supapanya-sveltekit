@@ -34,8 +34,23 @@ describe('decideAccess', () => {
     expect(decideAccess('/register', '', admin)).toEqual({ action: 'allow' })
   })
 
-  it('sends logged-in users away from the login page', () => {
+  it('sends logged-in users away from the login page, to its redirectTo if same-site', () => {
     expect(decideAccess('/login', '', student)).toEqual({ action: 'redirect', location: '/' })
+    expect(decideAccess('/login', '?redirectTo=%2Fvod%3Fx%3D1', student)).toEqual({
+      action: 'redirect',
+      location: '/vod?x=1'
+    })
+    for (const target of [
+      'https://evil.example',
+      '//evil.example',
+      '/login',
+      '/login?redirectTo=/x'
+    ]) {
+      expect(decideAccess('/login', `?redirectTo=${encodeURIComponent(target)}`, student)).toEqual({
+        action: 'redirect',
+        location: '/'
+      })
+    }
   })
 
   it('lets logged-in users through to private pages', () => {

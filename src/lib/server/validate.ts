@@ -54,6 +54,23 @@ export const isTipTapDoc = (value: unknown): value is JSONContent => {
   return walk(value, 0)
 }
 
+export const INLINE_IMAGE_ERROR =
+  'มีรูปภาพที่วางมาจากที่อื่น (เช่น Word) ซึ่งบันทึกไม่ได้ กรุณาลบรูปนั้นแล้วอัปโหลดด้วยปุ่มรูปภาพ'
+
+/**
+ * True when an image node carries its picture inline (a data: URL), as pasting from Word or some
+ * web pages does. Those bloat the post and can push a save past Vercel's 4.5 MB body limit, so
+ * saves are refused; uploaded images are stored in R2 and referenced by URL.
+ */
+export const hasInlineImage = (doc: JSONContent): boolean => {
+  const walk = (node: JSONContent): boolean =>
+    (node.type === 'image' &&
+      typeof node.attrs?.src === 'string' &&
+      node.attrs.src.trim().toLowerCase().startsWith('data:')) ||
+    (node.content ?? []).some(walk)
+  return walk(doc)
+}
+
 const optionalText = (v: unknown, max: number): string | null | undefined => {
   if (v === null || v === undefined) return null
   if (typeof v !== 'string' || v.length > max) return undefined
@@ -105,6 +122,7 @@ export const parseBlogInput = (body: unknown, { requireId }: { requireId: boolea
   if (!postTitle || postTitle.length > 300) return err<BlogInput>('Invalid title')
 
   if (!isTipTapDoc(blog.postContent)) return err<BlogInput>('Invalid content')
+  if (hasInlineImage(blog.postContent)) return err<BlogInput>(INLINE_IMAGE_ERROR)
 
   const postExcerpt = optionalText(blog.postExcerpt, 2000)
   if (postExcerpt === undefined) return err<BlogInput>('Invalid excerpt')
@@ -129,6 +147,7 @@ export const parseBlogInput = (body: unknown, { requireId }: { requireId: boolea
 /** The course and review pages send { postContent }; the author is the logged-in user. */
 export const parseContentInput = (body: unknown): Parsed<{ postContent: JSONContent }> => {
   if (!isObject(body) || !isTipTapDoc(body.postContent)) return err('Invalid content')
+  if (hasInlineImage(body.postContent)) return err(INLINE_IMAGE_ERROR)
   return ok({ postContent: body.postContent })
 }
 

@@ -108,9 +108,13 @@ const extensions: Extensions = [
       ]
     }
   }).configure({
-    allowBase64: true,
+    // saves refuse inline (data:) images (hasInlineImage in validate.ts); none are stored
+    allowBase64: false,
     HTMLAttributes: {
-      class: 'object-cover'
+      class: 'object-cover',
+      // articles can be long; images below the fold load as the reader gets to them
+      loading: 'lazy',
+      decoding: 'async'
     }
   }),
   TextAlign.configure({

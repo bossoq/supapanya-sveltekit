@@ -1,6 +1,8 @@
 // Which paths need a login or an admin, as a pure function so it can be unit tested. The hook in
 // src/hooks.server.ts acts on the decision; route loads and actions still check for themselves.
 
+import { safeRedirect } from './session.js'
+
 const publicPaths = [
   '/',
   '/blog',
@@ -41,6 +43,12 @@ export type Access =
  * `routeFound` is false when no page or endpoint matches the path: such a request falls through to
  * SvelteKit's 404 rather than a login redirect, so crawlers and bot probes see a real "not found".
  */
+/** Where /login sends someone who is already logged in: its same-site `redirectTo`, else home. */
+const loginTarget = (search: string) => {
+  const target = safeRedirect(new URLSearchParams(search).get('redirectTo'))
+  return matchesPath(decodePath(target.split(/[?#]/)[0]), '/login') ? '/' : target
+}
+
 export const decideAccess = (
   pathname: string,
   search: string,
@@ -69,6 +77,7 @@ export const decideAccess = (
     }
   }
   if (!user.meta.isAdmin && isAdminPath(path)) return { action: 'redirect', location: '/' }
-  if (path === '/login') return { action: 'redirect', location: '/' }
+  // already logged in: go where the login link was meant to take them
+  if (path === '/login') return { action: 'redirect', location: loginTarget(search) }
   return { action: 'allow' }
 }

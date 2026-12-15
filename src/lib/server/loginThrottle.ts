@@ -6,6 +6,7 @@
 // logic can run against a throwaway database.
 
 export const WINDOW_MS = 15 * 60 * 1000
+const CLEANUP_CHANCE = 0.05
 export const MAX_FAILURES_PER_ACCOUNT_IP = 5 // per IP + username
 export const MAX_FAILURES_PER_IP = 30
 // one username guessed from many addresses; looser, so a stranger can't easily lock a student out
@@ -71,8 +72,11 @@ export const reserveAttempt = async (db: RawClient, keys: ThrottleKey[]) => {
         break
       }
     }
-    // keep the table small; rows long past their window carry no information
-    await db.$executeRaw`DELETE FROM "loginThrottle" WHERE "resetAt" < now() - interval '1 day'`
+    // keep the table small; rows long past their window carry no information. A sweep on about
+    // one attempt in 20 is plenty, and spares every login a full-table DELETE (resetAt has no index)
+    if (Math.random() < CLEANUP_CHANCE) {
+      await db.$executeRaw`DELETE FROM "loginThrottle" WHERE "resetAt" < now() - interval '1 day'`
+    }
     return { allowed }
   } catch (e) {
     console.error('login throttle unavailable, not limiting this attempt', e)
