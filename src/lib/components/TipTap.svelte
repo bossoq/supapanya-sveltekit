@@ -64,12 +64,12 @@
           },
           orderedList: {
             HTMLAttributes: {
-              class: 'w-full list-decimal font-bold'
+              class: 'w-full list-decimal font-bold pl-9'
             }
           },
           bulletList: {
             HTMLAttributes: {
-              class: 'w-full list-disc font-bold'
+              class: 'w-full list-disc font-bold pl-9'
             }
           },
           blockquote: {
