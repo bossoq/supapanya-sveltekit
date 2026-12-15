@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bylineName, formatThaiDate, recordingDateLabel } from './dates.js'
+import { bylineName, formatThaiDate, formatThaiDateTime, recordingDateLabel } from './dates.js'
 
 describe('formatThaiDate', () => {
   it('uses the Buddhist-era year and Bangkok time', () => {
@@ -14,6 +14,12 @@ describe('bylineName', () => {
     expect(bylineName('ครูก้อย ศุภปัญญา')).toBe('ครูก้อย')
     expect(bylineName('  ')).toBe('ทีมงานศุภปัญญา')
     expect(bylineName(null)).toBe('ทีมงานศุภปัญญา')
+  })
+})
+
+describe('formatThaiDateTime', () => {
+  it('shows date and time in Bangkok', () => {
+    expect(formatThaiDateTime('2026-12-14T18:30:05Z')).toBe('15 ธันวาคม 2569 01:30:05')
   })
 })
 

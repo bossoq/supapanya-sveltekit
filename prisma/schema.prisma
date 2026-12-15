@@ -40,6 +40,8 @@ model userTable {
   postTable_postModifiedBy postTable[]    @relation("postModifiedBy")
   videoProcess_teacher     videoProcess[]
   videoAccess              videoAccess[]
+  auditAsActor             adminAudit[]   @relation("auditActor")
+  auditAsTarget            adminAudit[]   @relation("auditTarget")
 }
 
 model videoTable {
@@ -80,4 +82,21 @@ model loginThrottle {
   key     String   @id
   count   Int      @default(0)
   resetAt DateTime @db.Timestamptz(6)
+}
+
+/// Who did what to which account in /register and /users (src/lib/server/audit.ts)
+model adminAudit {
+  id        BigInt    @id @default(autoincrement())
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+  actorId   BigInt
+  targetId  BigInt
+  /// create, password_reset, promote, demote, live_on, live_off, activate, deactivate, rename
+  action    String
+  /// extra facts, e.g. { from, to } for a rename
+  detail    Json      @default("{}")
+  actor     userTable @relation("auditActor", fields: [actorId], references: [id])
+  target    userTable @relation("auditTarget", fields: [targetId], references: [id])
+
+  @@index([createdAt(sort: Desc)])
+  @@index([targetId])
 }

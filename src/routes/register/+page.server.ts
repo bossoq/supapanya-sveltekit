@@ -5,6 +5,7 @@ import type { Actions, PageServerLoad } from './$types'
 import { isUniqueViolation } from '#lib/server/validate.js'
 import { displayNameError, usernameError } from '#lib/server/userAdmin.js'
 import { generatePassword } from '#lib/server/passwords.js'
+import { recordAudit } from '#lib/server/audit.js'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) error(401, 'Unauthorized')
@@ -17,6 +18,7 @@ export const actions = {
     if (!locals.user?.meta.isAdmin) {
       return fail(403, { message: 'ไม่มีสิทธิ์ทำรายการนี้' })
     }
+    const actorId = locals.user.id
 
     const data = await request.formData()
     const username = data.get('username')?.toString().trim().toLowerCase()
@@ -35,15 +37,25 @@ export const actions = {
     const password = generatePassword()
     const hashed = await bcrypt.hash(password, 10)
     try {
-      await prisma.userTable.create({
-        data: {
-          userLogin: username as string,
-          displayName: displayName as string,
-          userPassword: hashed,
-          authorised: true,
-          mustChangePassword: true,
-          meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live }
-        }
+      // the account and its log entry together
+      await prisma.$transaction(async (tx) => {
+        const user = await tx.userTable.create({
+          data: {
+            userLogin: username as string,
+            displayName: displayName as string,
+            userPassword: hashed,
+            authorised: true,
+            mustChangePassword: true,
+            meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live }
+          },
+          select: { id: true }
+        })
+        await recordAudit(tx, {
+          actorId,
+          targetId: user.id,
+          action: 'create',
+          detail: { isAdmin, live }
+        })
       })
     } catch (e) {
       // two admins registering the same name at once: the unique index wins
