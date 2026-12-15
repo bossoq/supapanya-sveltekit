@@ -10,7 +10,9 @@ import {
 
 const secret = new TextEncoder().encode(JWT_SECRET)
 
-export const signSessionToken = (uid: number, pv: string) => signSession(secret, uid, pv)
+/** `at`: the login time of the session being renewed; omit for a new login */
+export const signSessionToken = (uid: number, pv: string, at?: number) =>
+  signSession(secret, uid, pv, { at })
 
 export const verifySessionToken = (token: string): Promise<SessionClaims | null> =>
   verifySession(secret, token)

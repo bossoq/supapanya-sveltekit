@@ -36,6 +36,10 @@ model userTable {
   authorised               Boolean        @default(false)
   /// set when an admin creates the account or resets its password; cleared when the user changes it
   mustChangePassword       Boolean        @default(false)
+  /// when the current generated password was issued; it stops working 7 days later if unchanged
+  passwordIssuedAt         DateTime?      @db.Timestamptz(6)
+  /// bumped by "sign out other devices" on /account; part of the session token's password version
+  sessionVersion           Int            @default(0)
   posts                    postTable[]
   postTable_postModifiedBy postTable[]    @relation("postModifiedBy")
   videoProcess_teacher     videoProcess[]

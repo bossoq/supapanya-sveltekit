@@ -40,7 +40,7 @@ export const actions = {
     }
     const row = await prisma.userTable.findUnique({
       where: { id: locals.user.id },
-      select: { userPassword: true }
+      select: { userPassword: true, sessionVersion: true }
     })
     if (!row || !(await bcrypt.compare(current, row.userPassword))) {
       return fail(400, { message: 'รหัสผ่านปัจจุบันไม่ถูกต้อง' })
@@ -56,10 +56,28 @@ export const actions = {
       return fail(409, { message: 'รหัสผ่านของบัญชีนี้เพิ่งถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่' })
     }
     // other devices are signed out by the new password version; keep this one signed in
-    setSessionCookie(cookies, await signSessionToken(locals.user.id, passwordVersion(hash)))
+    setSessionCookie(
+      cookies,
+      await signSessionToken(locals.user.id, passwordVersion(hash, row.sessionVersion))
+    )
     // a forced change (generated password) carries on to the page the user was heading for
     if (locals.user.mustChangePassword)
       redirect(303, safeRedirect(url.searchParams.get('redirectTo')))
     return { success: true }
+  },
+  // ends every other session of this account (a lost phone, a shared computer someone forgot to
+  // log out of); this device gets a token with the new version and stays signed in
+  otherDevices: async ({ locals, cookies }) => {
+    if (!locals.user) return fail(401, { message: 'กรุณาเข้าสู่ระบบ' })
+    const row = await prisma.userTable.update({
+      where: { id: locals.user.id },
+      data: { sessionVersion: { increment: 1 } },
+      select: { userPassword: true, sessionVersion: true }
+    })
+    setSessionCookie(
+      cookies,
+      await signSessionToken(locals.user.id, passwordVersion(row.userPassword, row.sessionVersion))
+    )
+    return { signedOut: true }
   }
 } satisfies Actions

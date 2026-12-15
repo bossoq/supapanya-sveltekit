@@ -46,6 +46,7 @@ export const actions = {
             userPassword: hashed,
             authorised: true,
             mustChangePassword: true,
+            passwordIssuedAt: new Date(),
             meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live }
           },
           select: { id: true }
