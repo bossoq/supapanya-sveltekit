@@ -136,7 +136,8 @@ describe('sessionUser', () => {
       userLogin: 'student',
       displayName: 'Student',
       meta: { isAdmin: false, role: 'user', live: true },
-      mustChangePassword: false
+      mustChangePassword: false,
+      temporaryPassword: false
     })
   })
 
@@ -145,6 +146,13 @@ describe('sessionUser', () => {
     expect(sessionUser(claims, { ...row, authorised: false })).toBeNull()
     expect(sessionUser(claims, { ...row, userPassword: hash + 'x' })).toBeNull()
     expect(sessionUser(claims, { ...row, id: 8n })).toBeNull()
+  })
+
+  it("tells a generated password from a forced change of the user's own password", () => {
+    const own = sessionUser(claims, { ...row, mustChangePassword: true }, now)!
+    expect([own.mustChangePassword, own.temporaryPassword]).toEqual([true, false])
+    const issued = { ...row, mustChangePassword: true, passwordIssuedAt: new Date(now - DAY) }
+    expect(sessionUser(claims, issued, now)!.temporaryPassword).toBe(true)
   })
 
   it('ends sessions signed before "sign out other devices"', () => {
