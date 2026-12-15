@@ -50,8 +50,9 @@
 <a
   href="#main"
   class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:p-2 focus:rounded"
-  >ข้ามไปยังเนื้อหา</a
 >
+  ข้ามไปยังเนื้อหา
+</a>
 <!-- the document scrolls (no inner scroller), so the browser's own scrolling, find-in-page and
      scroll restoration work; main grows so the footer sits at the bottom of short pages -->
 <div class="{$darkTheme && themeEnabler ? 'dark' : ''} w-full min-h-dvh flex flex-col">

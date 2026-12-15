@@ -30,9 +30,9 @@
           </p>
           <form class="space-y-4 md:space-y-6" method="post">
             <div>
-              <label for="username" class="block mb-2 text-sm font-medium text-gray-800"
-                >ชื่อผู้ใช้</label
-              >
+              <label for="username" class="block mb-2 text-sm font-medium text-gray-800">
+                ชื่อผู้ใช้
+              </label>
               <input
                 type="text"
                 name="username"
@@ -48,9 +48,9 @@
               />
             </div>
             <div>
-              <label for="displayName" class="block mb-2 text-sm font-medium text-gray-800"
-                >ชื่อที่แสดง</label
-              >
+              <label for="displayName" class="block mb-2 text-sm font-medium text-gray-800">
+                ชื่อที่แสดง
+              </label>
               <input
                 type="text"
                 name="displayName"
@@ -67,15 +67,14 @@
             </div>
             <div class="flex items-center gap-2">
               <input type="checkbox" name="live" id="live" class="w-4 h-4 rounded-sm" />
-              <label for="live" class="text-sm font-medium text-gray-800"
-                >เข้าห้องเรียนออนไลน์ได้</label
-              >
+              <label for="live" class="text-sm font-medium text-gray-800">เข้าห้องเรียนออนไลน์ได้</label>
             </div>
             <button
               type="submit"
               class="btn-primary w-full focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-              >สร้างบัญชี</button
             >
+              สร้างบัญชี
+            </button>
           </form>
         {/if}
 

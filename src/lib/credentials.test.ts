@@ -18,8 +18,6 @@ describe('credentialsMessage', () => {
   })
 
   it('has its own heading for a reset', () => {
-    expect(credentialsMessage(c, 'x', true).split('\n')[0]).toBe(
-      'รหัสผ่านใหม่ สถาบันศุภปัญญาไอ.เค.'
-    )
+    expect(credentialsMessage(c, 'x', true).split('\n')[0]).toBe('รหัสผ่านใหม่ สถาบันศุภปัญญาไอ.เค.')
   })
 })
