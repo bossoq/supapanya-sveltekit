@@ -19,6 +19,7 @@ const row = {
   userLogin: 'student',
   displayName: 'Student',
   meta: { isAdmin: false, role: 'user', live: true },
+  mustChangePassword: false,
   authorised: true,
   userPassword: hash
 }
@@ -77,7 +78,8 @@ describe('sessionUser', () => {
       id: 7,
       userLogin: 'student',
       displayName: 'Student',
-      meta: { isAdmin: false, role: 'user', live: true }
+      meta: { isAdmin: false, role: 'user', live: true },
+      mustChangePassword: false
     })
   })
 

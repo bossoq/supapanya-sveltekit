@@ -44,6 +44,8 @@ declare global {
       role: string
       live: boolean
     }
+    /** The password was set by an admin (generated); only /account is reachable until it changes */
+    mustChangePassword: boolean
   }
   interface VideoData {
     id: number

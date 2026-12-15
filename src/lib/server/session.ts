@@ -20,6 +20,7 @@ export interface UserRow {
   meta: unknown
   authorised: boolean
   userPassword: string
+  mustChangePassword: boolean
 }
 
 const nowSeconds = (now: number) => Math.floor(now / 1000)
@@ -96,7 +97,8 @@ export const sessionUser = (claims: SessionClaims, row: UserRow | null): UserInf
     id: Number(row.id),
     userLogin: row.userLogin,
     displayName: row.displayName,
-    meta: parseMeta(row.meta)
+    meta: parseMeta(row.meta),
+    mustChangePassword: row.mustChangePassword
   }
 }
 

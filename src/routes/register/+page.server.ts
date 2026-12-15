@@ -1,9 +1,10 @@
 import bcrypt from 'bcryptjs'
-import { error, fail, redirect } from '@sveltejs/kit'
+import { error, fail } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
 import type { Actions, PageServerLoad } from './$types'
 import { isUniqueViolation } from '#lib/server/validate.js'
-import { displayNameError, passwordError, usernameError } from '#lib/server/userAdmin.js'
+import { displayNameError, usernameError } from '#lib/server/userAdmin.js'
+import { generatePassword } from '#lib/server/passwords.js'
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) error(401, 'Unauthorized')
@@ -20,18 +21,19 @@ export const actions = {
     const data = await request.formData()
     const username = data.get('username')?.toString().trim().toLowerCase()
     const displayName = data.get('displayName')?.toString().trim()
-    const password = data.get('password')?.toString()
     const isAdmin = data.get('isAdmin') === 'on'
     const live = data.get('live') === 'on'
 
-    const problem =
-      usernameError(username) ?? displayNameError(displayName) ?? passwordError(password)
+    const problem = usernameError(username) ?? displayNameError(displayName)
     if (problem) return fail(400, { message: problem })
 
     const existing = await prisma.userTable.findFirst({ where: { userLogin: username as string } })
     if (existing) return fail(409, { message: 'Username already taken' })
 
-    const hashed = await bcrypt.hash(password as string, 10)
+    // the admin never picks the password: it's generated, shown once, and must be changed at the
+    // first login (the hook keeps the user on /account until then)
+    const password = generatePassword()
+    const hashed = await bcrypt.hash(password, 10)
     try {
       await prisma.userTable.create({
         data: {
@@ -39,6 +41,7 @@ export const actions = {
           displayName: displayName as string,
           userPassword: hashed,
           authorised: true,
+          mustChangePassword: true,
           meta: { isAdmin, role: isAdmin ? 'admin' : 'user', live }
         }
       })
@@ -48,6 +51,8 @@ export const actions = {
       throw e
     }
 
-    return redirect(302, '/register?success=1')
+    return {
+      created: { displayName: displayName as string, username: username as string, password }
+    }
   }
 } satisfies Actions

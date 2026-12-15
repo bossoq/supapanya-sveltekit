@@ -34,6 +34,7 @@ export const isApiPath = (path: string) => matchesPath(path, '/api')
 export type Access =
   | { action: 'allow' }
   | { action: 'unauthorized' } // 401 JSON for the API
+  | { action: 'passwordChangeRequired' } // 403 JSON for the API
   | { action: 'redirect'; location: string }
 
 /**
@@ -43,7 +44,7 @@ export type Access =
 export const decideAccess = (
   pathname: string,
   search: string,
-  user: Pick<UserInfo, 'meta'> | null,
+  user: (Pick<UserInfo, 'meta'> & { mustChangePassword?: boolean }) | null,
   routeFound = true
 ): Access => {
   const path = decodePath(pathname)
@@ -54,6 +55,17 @@ export const decideAccess = (
     return {
       action: 'redirect',
       location: `/login?redirectTo=${encodeURIComponent(pathname + search)}`
+    }
+  }
+  // a generated password (new account or admin reset) must be replaced before anything else;
+  // /account sends the user on to `redirectTo` once it's done
+  if (user.mustChangePassword) {
+    if (path === '/account' || path === '/logout') return { action: 'allow' }
+    if (isApiPath(path)) return { action: 'passwordChangeRequired' }
+    const back = path === '/' || path === '/login' ? '' : pathname + search
+    return {
+      action: 'redirect',
+      location: back ? `/account?redirectTo=${encodeURIComponent(back)}` : '/account'
     }
   }
   if (!user.meta.isAdmin && isAdminPath(path)) return { action: 'redirect', location: '/' }

@@ -1,9 +1,13 @@
 <script lang="ts">
   import { enhance } from '$app/forms'
+  import { page } from '$app/state'
   import type { ActionData, PageServerData } from './$types'
 
   let { data, form }: { data: PageServerData; form: ActionData } = $props()
   let busy = $state(false)
+  // where a forced change (generated password) continues to; kept in the action URL, since a
+  // failed attempt resets the form's fields
+  const redirectTo = $derived(page.url.searchParams.get('redirectTo'))
   const input =
     'bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-teal-500 focus:border-teal-500 block w-full p-2.5'
 </script>
@@ -19,10 +23,19 @@
       <p class="text-gray-600">
         {data.user.displayName} <span class="text-gray-400">@{data.user.userLogin}</span>
       </p>
-      <h2 class="text-lg font-semibold text-gray-800">เปลี่ยนรหัสผ่าน</h2>
+      {#if data.user.mustChangePassword}
+        <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+          บัญชีนี้ใช้รหัสผ่านชั่วคราวจากสถาบัน กรุณาตั้งรหัสผ่านใหม่ของคุณเองก่อนเริ่มใช้งาน
+        </p>
+      {/if}
+      <h2 class="text-lg font-semibold text-gray-800">
+        {data.user.mustChangePassword ? 'ตั้งรหัสผ่านใหม่' : 'เปลี่ยนรหัสผ่าน'}
+      </h2>
       <form
         method="POST"
-        action="?/password"
+        action={redirectTo
+          ? `?/password&redirectTo=${encodeURIComponent(redirectTo)}`
+          : '?/password'}
         class="space-y-4"
         use:enhance={() => {
           busy = true
@@ -35,7 +48,7 @@
         <input type="hidden" name="username" value={data.user.userLogin} autocomplete="username" />
         <div>
           <label for="current" class="block mb-2 text-sm font-medium text-gray-800"
-            >รหัสผ่านปัจจุบัน</label
+            >{data.user.mustChangePassword ? 'รหัสผ่านชั่วคราว' : 'รหัสผ่านปัจจุบัน'}</label
           >
           <input
             type="password"

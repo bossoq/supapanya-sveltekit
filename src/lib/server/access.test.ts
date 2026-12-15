@@ -79,3 +79,40 @@ describe('decideAccess for paths with no route', () => {
     })
   })
 })
+
+describe('decideAccess with a generated password', () => {
+  const fresh = { ...student, mustChangePassword: true }
+  const freshAdmin = { ...admin, mustChangePassword: true }
+
+  it('only lets the user reach /account and log out', () => {
+    expect(decideAccess('/account', '', fresh)).toEqual({ action: 'allow' })
+    expect(decideAccess('/logout', '', fresh)).toEqual({ action: 'allow' })
+  })
+
+  it('sends every other page to /account, remembering where the user was going', () => {
+    expect(decideAccess('/vod', '?v=2', fresh)).toEqual({
+      action: 'redirect',
+      location: '/account?redirectTo=%2Fvod%3Fv%3D2'
+    })
+    expect(decideAccess('/blog', '', fresh)).toEqual({
+      action: 'redirect',
+      location: '/account?redirectTo=%2Fblog'
+    })
+    expect(decideAccess('/', '', fresh)).toEqual({ action: 'redirect', location: '/account' })
+    expect(decideAccess('/login', '', fresh)).toEqual({ action: 'redirect', location: '/account' })
+    expect(decideAccess('/users', '', freshAdmin)).toMatchObject({ action: 'redirect' })
+  })
+
+  it('refuses the API with its own answer, and still 404s unknown pages', () => {
+    expect(decideAccess('/api/listClassrooms', '', fresh)).toEqual({
+      action: 'passwordChangeRequired'
+    })
+    expect(decideAccess('/nothing', '', fresh, false)).toEqual({ action: 'allow' })
+  })
+
+  it('leaves users without the flag alone', () => {
+    expect(decideAccess('/vod', '', { ...student, mustChangePassword: false })).toEqual({
+      action: 'allow'
+    })
+  })
+})

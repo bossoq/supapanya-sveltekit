@@ -1,6 +1,6 @@
 <script lang="ts">
   import { MAX_DISPLAY_NAME, USERNAME_PATTERN } from '#lib/userRules.js'
-  import { page } from '$app/state'
+  import CredentialsCard from '#lib/components/CredentialsCard.svelte'
   import type { ActionData } from './$types'
 
   export let form: ActionData
@@ -18,76 +18,66 @@
           สร้างบัญชีผู้ใช้
         </h1>
 
-        {#if page.url.searchParams.get('success')}
-          <div class="text-green-600 text-sm font-medium bg-green-50 rounded-lg p-3">
-            สร้างบัญชีสำเร็จแล้ว
+        {#if form?.created}
+          <CredentialsCard credentials={form.created} />
+          <div class="flex gap-4 text-sm">
+            <a href="/register" class="text-teal-700 hover:underline">สร้างบัญชีถัดไป</a>
+            <a href="/users" class="text-teal-700 hover:underline">ไปหน้าจัดการผู้ใช้</a>
           </div>
+        {:else}
+          <p class="text-sm text-gray-600">
+            ระบบจะสร้างรหัสผ่านชั่วคราวให้ และผู้เรียนต้องตั้งรหัสผ่านใหม่เมื่อเข้าสู่ระบบครั้งแรก
+          </p>
+          <form class="space-y-4 md:space-y-6" method="post">
+            <div>
+              <label for="username" class="block mb-2 text-sm font-medium text-gray-800"
+                >ชื่อผู้ใช้</label
+              >
+              <input
+                type="text"
+                name="username"
+                id="username"
+                class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
+                placeholder="e.g. myname"
+                required
+                minlength="3"
+                maxlength="32"
+                pattern={USERNAME_PATTERN}
+                autocapitalize="none"
+                title="a-z, 0-9, . _ - (3–32 ตัว)"
+              />
+            </div>
+            <div>
+              <label for="displayName" class="block mb-2 text-sm font-medium text-gray-800"
+                >ชื่อที่แสดง</label
+              >
+              <input
+                type="text"
+                name="displayName"
+                id="displayName"
+                class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
+                placeholder="e.g. สมชาย ใจดี"
+                required
+                maxlength={MAX_DISPLAY_NAME}
+              />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" name="isAdmin" id="isAdmin" class="w-4 h-4 rounded-sm" />
+              <label for="isAdmin" class="text-sm font-medium text-gray-800">ผู้ดูแลระบบ</label>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" name="live" id="live" class="w-4 h-4 rounded-sm" />
+              <label for="live" class="text-sm font-medium text-gray-800"
+                >เข้าห้องเรียนออนไลน์ได้</label
+              >
+            </div>
+            <button
+              type="submit"
+              class="w-full text-white bg-teal-500 hover:bg-teal-700 focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
+              >สร้างบัญชี</button
+            >
+          </form>
         {/if}
-
-        <form class="space-y-4 md:space-y-6" method="post">
-          <div>
-            <label for="username" class="block mb-2 text-sm font-medium text-gray-800"
-              >ชื่อผู้ใช้</label
-            >
-            <input
-              type="text"
-              name="username"
-              id="username"
-              class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
-              placeholder="e.g. myname"
-              required
-              minlength="3"
-              maxlength="32"
-              pattern={USERNAME_PATTERN}
-              autocapitalize="none"
-              title="a-z, 0-9, . _ - (3–32 ตัว)"
-            />
-          </div>
-          <div>
-            <label for="displayName" class="block mb-2 text-sm font-medium text-gray-800"
-              >ชื่อที่แสดง</label
-            >
-            <input
-              type="text"
-              name="displayName"
-              id="displayName"
-              class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
-              placeholder="e.g. สมชาย ใจดี"
-              required
-              maxlength={MAX_DISPLAY_NAME}
-            />
-          </div>
-          <div>
-            <label for="password" class="block mb-2 text-sm font-medium text-gray-800"
-              >รหัสผ่าน</label
-            >
-            <input
-              type="password"
-              autocomplete="new-password"
-              name="password"
-              id="password"
-              placeholder="อย่างน้อย 8 ตัวอักษร"
-              class="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
-              required
-              minlength="8"
-            />
-          </div>
-          <div class="flex items-center gap-2">
-            <input type="checkbox" name="isAdmin" id="isAdmin" class="w-4 h-4 rounded-sm" />
-            <label for="isAdmin" class="text-sm font-medium text-gray-800">ผู้ดูแลระบบ</label>
-          </div>
-          <div class="flex items-center gap-2">
-            <input type="checkbox" name="live" id="live" class="w-4 h-4 rounded-sm" />
-            <label for="live" class="text-sm font-medium text-gray-800"
-              >เข้าห้องเรียนออนไลน์ได้</label
-            >
-          </div>
-          <button
-            type="submit"
-            class="w-full text-white bg-teal-500 hover:bg-teal-700 focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-            >สร้างบัญชี</button
-          >
-        </form>
 
         {#if form?.message}
           <div class="text-red-500 text-sm font-medium">

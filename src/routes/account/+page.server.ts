@@ -3,7 +3,7 @@ import { fail, redirect } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
 import { setSessionCookie, signSessionToken } from '#lib/server/jwt.js'
 import { releaseAttempt, reserveAttempt } from '#lib/server/loginThrottle.js'
-import { passwordVersion } from '#lib/server/session.js'
+import { passwordVersion, safeRedirect } from '#lib/server/session.js'
 import { passwordError } from '#lib/server/userAdmin.js'
 import type { Actions, PageServerLoad } from './$types'
 
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 const MAX_CURRENT_PASSWORD_FAILURES = 5
 
 export const actions = {
-  password: async ({ locals, request, cookies }) => {
+  password: async ({ locals, request, cookies, url }) => {
     if (!locals.user) return fail(401, { message: 'กรุณาเข้าสู่ระบบ' })
     const data = await request.formData()
     const current = data.get('current')?.toString() ?? ''
@@ -45,10 +45,19 @@ export const actions = {
       return fail(400, { message: 'รหัสผ่านปัจจุบันไม่ถูกต้อง' })
     }
     await releaseAttempt(prisma, keys)
+    if (next === current) {
+      return fail(400, { message: 'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม' })
+    }
     const hash = await bcrypt.hash(next as string, 10)
-    await prisma.userTable.update({ where: { id: locals.user.id }, data: { userPassword: hash } })
+    await prisma.userTable.update({
+      where: { id: locals.user.id },
+      data: { userPassword: hash, mustChangePassword: false }
+    })
     // other devices are signed out by the new password version; keep this one signed in
     setSessionCookie(cookies, await signSessionToken(locals.user.id, passwordVersion(hash)))
+    // a forced change (generated password) carries on to the page the user was heading for
+    if (locals.user.mustChangePassword)
+      redirect(303, safeRedirect(url.searchParams.get('redirectTo')))
     return { success: true }
   }
 } satisfies Actions
