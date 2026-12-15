@@ -23,9 +23,14 @@
       <p class="text-gray-600">
         {data.user.displayName} <span class="text-gray-400">@{data.user.userLogin}</span>
       </p>
-      {#if data.user.mustChangePassword}
+      {#if data.user.temporaryPassword}
         <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           บัญชีนี้ใช้รหัสผ่านชั่วคราวจากสถาบัน กรุณาตั้งรหัสผ่านใหม่ของคุณเองก่อนเริ่มใช้งาน
+        </p>
+      {:else if data.user.mustChangePassword}
+        <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+          เพื่อความปลอดภัยของบัญชี สถาบันขอให้ทุกคนตั้งรหัสผ่านใหม่ กรุณากรอกรหัสผ่านที่ใช้อยู่
+          แล้วตั้งรหัสผ่านใหม่ก่อนเริ่มใช้งาน
         </p>
       {/if}
       <h2 class="text-lg font-semibold text-gray-800">
@@ -48,7 +53,7 @@
         <input type="hidden" name="username" value={data.user.userLogin} autocomplete="username" />
         <div>
           <label for="current" class="block mb-2 text-sm font-medium text-gray-800"
-            >{data.user.mustChangePassword ? 'รหัสผ่านชั่วคราว' : 'รหัสผ่านปัจจุบัน'}</label
+            >{data.user.temporaryPassword ? 'รหัสผ่านชั่วคราว' : 'รหัสผ่านปัจจุบัน'}</label
           >
           <input
             type="password"

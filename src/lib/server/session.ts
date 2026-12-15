@@ -140,7 +140,8 @@ export const sessionUser = (
     userLogin: row.userLogin,
     displayName: row.displayName,
     meta: parseMeta(row.meta),
-    mustChangePassword: row.mustChangePassword
+    mustChangePassword: row.mustChangePassword,
+    temporaryPassword: row.mustChangePassword && row.passwordIssuedAt !== null
   }
 }
 
