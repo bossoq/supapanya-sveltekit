@@ -5,7 +5,7 @@ type Db = {
   userTable: {
     updateMany(args: {
       where: { id: number | bigint; userPassword: string }
-      data: { userPassword: string; mustChangePassword: false }
+      data: { userPassword: string; mustChangePassword: false; passwordIssuedAt: null }
     }): Promise<{ count: number }>
   }
 }
@@ -24,7 +24,7 @@ export const replacePasswordIfUnchanged = async (
 ): Promise<boolean> => {
   const { count } = await db.userTable.updateMany({
     where: { id, userPassword: verifiedHash },
-    data: { userPassword: newHash, mustChangePassword: false }
+    data: { userPassword: newHash, mustChangePassword: false, passwordIssuedAt: null }
   })
   return count === 1
 }

@@ -90,7 +90,9 @@
             >{/if}
           {#if u.meta.live}<span class="{pill} bg-teal-100 text-teal-700">ห้องเรียนออนไลน์</span
             >{/if}
-          {#if u.mustChangePassword}<span class="{pill} bg-amber-100 text-amber-800"
+          {#if u.passwordExpired}<span class="{pill} bg-red-100 text-red-700"
+              >รหัสผ่านชั่วคราวหมดอายุ</span
+            >{:else if u.mustChangePassword}<span class="{pill} bg-amber-100 text-amber-800"
               >รอตั้งรหัสผ่านใหม่</span
             >{/if}
           {#if !u.authorised}<span class="{pill} bg-red-100 text-red-700">ปิดใช้งาน</span>{/if}

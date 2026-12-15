@@ -20,7 +20,9 @@ const select = {
   meta: true,
   authorised: true,
   userPassword: true,
-  mustChangePassword: true
+  mustChangePassword: true,
+  passwordIssuedAt: true,
+  sessionVersion: true
 } as const
 
 /**
@@ -93,10 +95,10 @@ const session: Handle = async ({ event, resolve }) => {
     if (claims && user) {
       event.locals.user = user
       if (needsRefresh(claims)) {
-        setSessionCookie(event.cookies, await signSessionToken(user.id, claims.pv))
+        setSessionCookie(event.cookies, await signSessionToken(user.id, claims.pv, claims.at))
       }
     } else {
-      // bad, expired or revoked token: drop it and carry on as an anonymous visitor
+      // bad, expired or revoked token (or an expired generated password): drop it and carry on as an anonymous visitor
       clearSessionCookie(event.cookies)
     }
   }

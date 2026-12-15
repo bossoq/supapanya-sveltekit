@@ -103,6 +103,39 @@
       {:else if form?.message}
         <p class="text-red-600 text-sm font-medium" role="alert">{form.message}</p>
       {/if}
+      {#if !data.user.mustChangePassword}
+        <hr class="border-gray-200" />
+        <h2 class="text-lg font-semibold text-gray-800">อุปกรณ์อื่น</h2>
+        <p class="text-sm text-gray-600">
+          ลืมออกจากระบบบนเครื่องอื่น หรือทำโทรศัพท์หาย?
+          ออกจากระบบทุกเครื่องยกเว้นเครื่องนี้ได้ที่นี่ (การเข้าสู่ระบบแต่ละครั้งใช้ได้นานสุด 30
+          วัน)
+        </p>
+        <form
+          method="POST"
+          action="?/otherDevices"
+          use:enhance={() => {
+            busy = true
+            return async ({ update }) => {
+              await update()
+              busy = false
+            }
+          }}
+        >
+          <button
+            type="submit"
+            disabled={busy}
+            class="w-full text-gray-800 border border-gray-300 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-60"
+          >
+            ออกจากระบบอุปกรณ์อื่นทั้งหมด
+          </button>
+        </form>
+        {#if form?.signedOut}
+          <p class="text-green-700 bg-green-50 rounded-lg p-3 text-sm" role="status">
+            ออกจากระบบอุปกรณ์อื่นแล้ว เครื่องนี้ยังเข้าสู่ระบบอยู่
+          </p>
+        {/if}
+      {/if}
     </div>
   </div>
 </section>

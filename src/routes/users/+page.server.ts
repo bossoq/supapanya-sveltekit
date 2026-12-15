@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { error, fail } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
-import { parseMeta } from '#lib/server/session.js'
+import { parseMeta, temporaryPasswordExpired } from '#lib/server/session.js'
 import { parseId } from '#lib/server/validate.js'
 import {
   displayNameError,
@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ locals }) => {
       meta: true,
       authorised: true,
       mustChangePassword: true,
+      passwordIssuedAt: true,
       registeredDate: true
     }
   })
@@ -54,6 +55,8 @@ export const load: PageServerLoad = async ({ locals }) => {
       meta: parseMeta(u.meta),
       authorised: u.authorised,
       mustChangePassword: u.mustChangePassword,
+      // the generated password has run out; the user needs a new one from "reset password"
+      passwordExpired: temporaryPasswordExpired(u),
       registeredDate: u.registeredDate
     }))
   }
@@ -151,11 +154,15 @@ export const actions = {
     () => 'password',
     async (tx, id) => {
       // generated like a new account's: shown to the admin once, and the user must replace it at
-      // the next login. The new hash changes the password version, so every session ends.
+      // the next login, within 7 days. The new hash changes the password version, so every session ends.
       const password = generatePassword()
       const user = await tx.userTable.update({
         where: { id },
-        data: { userPassword: await bcrypt.hash(password, 10), mustChangePassword: true },
+        data: {
+          userPassword: await bcrypt.hash(password, 10),
+          mustChangePassword: true,
+          passwordIssuedAt: new Date()
+        },
         select: { userLogin: true, displayName: true }
       })
       return {
