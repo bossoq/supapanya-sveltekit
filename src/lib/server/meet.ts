@@ -61,9 +61,37 @@ const listActiveConferences = async (): Promise<ActiveConference[]> => {
   return results.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []))
 }
 
+/**
+ * Retries the recording subscription for running classes whose first attempt (in
+ * /api/createClassroom) failed; without one the recording never reaches Pub/Sub. Never throws.
+ */
+const retryRecordingSubscriptions = async (spaceNames: string[]) => {
+  if (spaceNames.length === 0) return
+  try {
+    const pending = await prisma.videoProcess.findMany({
+      where: { spaceName: { in: spaceNames }, subscribed: false },
+      select: { id: true, spaceName: true }
+    })
+    await Promise.allSettled(
+      pending.map(async ({ id, spaceName }) => {
+        if (await subscribeRecording(spaceName)) {
+          await prisma.videoProcess.update({ where: { id }, data: { subscribed: true } })
+        }
+      })
+    )
+  } catch (e) {
+    console.error('recording subscription retry failed', e)
+  }
+}
+
 // Every open /live tab polls, all as the same impersonated Google user, so the list is shared for
-// a few seconds per instance rather than fetched per request (Meet's per-user quota).
-const activeConferences = cachedLoader(listActiveConferences, 15_000)
+// a few seconds per instance rather than fetched per request (Meet's per-user quota). Each refresh
+// also retries missing recording subscriptions, so that happens at most this often too.
+const activeConferences = cachedLoader(async () => {
+  const conferences = await listActiveConferences()
+  await retryRecordingSubscriptions(conferences.map((c) => c.name))
+  return conferences
+}, 15_000)
 
 /** Forget the cached list, e.g. after creating a class, so the next poll asks Meet again. */
 export const clearActiveConferences = () => activeConferences.clear()
@@ -90,7 +118,10 @@ export const createSpace = async () => {
   return space
 }
 
-/** Asks Workspace Events to report the recording to Pub/Sub; true when the subscription was made. */
+/**
+ * Asks Workspace Events to report the recording to Pub/Sub; true when the subscription exists
+ * (409: an earlier attempt that looked failed had in fact created it).
+ */
 export const subscribeRecording = async (spaceName: string) => {
   const response = await fetch('https://workspaceevents.googleapis.com/v1/subscriptions', {
     method: 'POST',
@@ -105,5 +136,7 @@ export const subscribeRecording = async (spaceName: string) => {
       notificationEndpoint: { pubsubTopic: PUBSUB_TOPIC }
     })
   })
-  return response.status === 200
+  if (response.ok || response.status === 409) return true
+  console.error('subscribeRecording', response.status, (await response.text()).slice(0, 500))
+  return false
 }

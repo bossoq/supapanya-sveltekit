@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bylineName, formatThaiDate } from './dates.js'
+import { bylineName, formatThaiDate, recordingDateLabel } from './dates.js'
 
 describe('formatThaiDate', () => {
   it('uses the Buddhist-era year and Bangkok time', () => {
@@ -14,5 +14,22 @@ describe('bylineName', () => {
     expect(bylineName('ครูก้อย ศุภปัญญา')).toBe('ครูก้อย')
     expect(bylineName('  ')).toBe('ทีมงานศุภปัญญา')
     expect(bylineName(null)).toBe('ทีมงานศุภปัญญา')
+  })
+})
+
+describe('recordingDateLabel', () => {
+  it('shows a UTC timestamp in Bangkok time', () => {
+    expect(recordingDateLabel('https://vod.example/IKVideo_20261214183005/index.m3u8')).toBe(
+      '15 ธันวาคม 2569 01:30:05'
+    )
+  })
+
+  it('shows a date-only name as that Bangkok date', () => {
+    expect(recordingDateLabel('IKVideo_20261214.mp4')).toBe('14 ธันวาคม 2569')
+  })
+
+  it('returns an empty string for other names or impossible dates', () => {
+    expect(recordingDateLabel('lesson-1.mp4')).toBe('')
+    expect(recordingDateLabel('IKVideo_20261399')).toBe('')
   })
 })

@@ -9,6 +9,9 @@ overrides:
   svelte: ^5.0.0
   picomatch: ^2.3.1
   yaml: ^1.10.2
+  # Advisories in the Prisma CLI's tooling (Windows-only spawn bugs, a ReDoS); drop once Prisma ships them
+  'cross-spawn@^7': ^7.1.2
+  '@prisma/config>effect': ^3.22.6
 
 # Optional peer used only by their /sveltekit entry points, which we don't import (see +layout.svelte)
 peerDependencyRules:

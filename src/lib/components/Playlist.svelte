@@ -2,6 +2,7 @@
   import { createEventDispatcher } from 'svelte'
   import remixiconUrl from '#lib/assets/icons.svg?no-inline'
   import { getPoster } from '#lib/utils.js'
+  import { recordingDateLabel } from '#lib/dates.js'
 
   export let videoList: VideoData[] = []
   export let currentId: number = 0
@@ -26,36 +27,6 @@
     e.preventDefault()
     currentId = id
     dispatch('changeSrc', { id })
-  }
-  const videoUrlToDateTime = (url: string): string => {
-    const datetimeMatch = url.match(/IKVideo_(\d{14})/)
-    if (datetimeMatch) {
-      const datetimeString = datetimeMatch[1]
-      const pattern = /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/
-      const datetimeObj = new Date(datetimeString.replace(pattern, '$1-$2-$3T$4:$5:$6Z'))
-      return datetimeObj
-        .toLocaleString('th-TH', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        })
-        .replace(' เวลา', '')
-    }
-    const dateMatch = url.match(/IKVideo_(\d{8})/)
-    if (dateMatch) {
-      const dateString = dateMatch[1]
-      const pattern = /(\d{4})(\d{2})(\d{2})/
-      const datetimeObj = new Date(dateString.replace(pattern, '$1-$2-$3T00:00:00'))
-      return datetimeObj.toLocaleDateString('th-TH', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      })
-    }
-    return ''
   }
 </script>
 
@@ -94,7 +65,7 @@
               {video.title}
             </h2>
             <p class="text-sm md:text-sm lg:text-md xl:text-lg text-gray-700 font-thin">
-              {videoUrlToDateTime(video.url)}
+              {recordingDateLabel(video.url)}
             </p>
           </section>
         </div>
