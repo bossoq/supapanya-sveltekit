@@ -39,7 +39,7 @@
     >
       <div class="flex flex-col justify-center items-center h-full w-full gap-2">
         <h1
-          class="text-4xl md:text-6xl text-blue-light-key font-bold bg-blue-dark-key/80 rounded-lg px-6 py-4 mx-4 text-center"
+          class="text-4xl md:text-6xl text-blue-light-key font-bold border-t-4 border-b-4 border-gray-400 p-4 w-11/12 text-center [text-shadow:0_0_3px_rgb(0_0_0/1),0_0_8px_rgb(0_0_0/0.7),0_2px_14px_rgb(0_0_0/0.6)]"
         >
           สถาบันศุภปัญญาไอ.เค.
         </h1>
