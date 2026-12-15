@@ -18,7 +18,8 @@ const select = {
   displayName: true,
   meta: true,
   authorised: true,
-  userPassword: true
+  userPassword: true,
+  mustChangePassword: true
 } as const
 
 // event.url has SvelteKit's /__data.json suffix stripped, so client-side navigations are checked
@@ -32,6 +33,12 @@ const gate: Handle = ({ event, resolve }) => {
   )
   if (access.action === 'unauthorized') {
     return Response.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+  }
+  if (access.action === 'passwordChangeRequired') {
+    return Response.json(
+      { success: false, message: 'กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน' },
+      { status: 403 }
+    )
   }
   if (access.action === 'redirect') redirect(302, access.location)
   return resolve(event)

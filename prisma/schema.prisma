@@ -34,6 +34,8 @@ model userTable {
   meta                     Json           @db.Json
   registeredDate           DateTime       @default(now()) @db.Timestamp(6)
   authorised               Boolean        @default(false)
+  /// set when an admin creates the account or resets its password; cleared when the user changes it
+  mustChangePassword       Boolean        @default(false)
   posts                    postTable[]
   postTable_postModifiedBy postTable[]    @relation("postModifiedBy")
   videoProcess_teacher     videoProcess[]

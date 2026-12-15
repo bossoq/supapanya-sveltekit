@@ -6,10 +6,11 @@ import { parseId } from '#lib/server/validate.js'
 import {
   displayNameError,
   mergeMeta,
-  passwordError,
   type UserChange,
   userChangeError
 } from '#lib/server/userAdmin.js'
+import { generatePassword } from '#lib/server/passwords.js'
+import type { Credentials } from '#lib/credentials.js'
 import type { Prisma } from '@prisma/client'
 import type { Actions, PageServerLoad } from './$types'
 
@@ -24,6 +25,7 @@ export const load: PageServerLoad = async ({ locals }) => {
       displayName: true,
       meta: true,
       authorised: true,
+      mustChangePassword: true,
       registeredDate: true
     }
   })
@@ -35,18 +37,25 @@ export const load: PageServerLoad = async ({ locals }) => {
       displayName: u.displayName,
       meta: parseMeta(u.meta),
       authorised: u.authorised,
+      mustChangePassword: u.mustChangePassword,
       registeredDate: u.registeredDate
     }))
   }
 }
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+/** A change returns an error message, or `{ credentials }` to show the admin once */
 type Apply = (
   tx: Tx,
   id: bigint,
   data: FormData,
   rawMeta: unknown
 ) => Promise<unknown> | string | null
+
+const credentialsOf = (result: unknown): Credentials | undefined =>
+  result && typeof result === 'object' && 'credentials' in result
+    ? (result.credentials as Credentials)
+    : undefined
 
 // every change that could remove an admin takes this lock, so two admins demoting each other at
 // the same moment are serialised and the second one sees the first one's result
@@ -63,7 +72,8 @@ const change =
     if (id === null) return fail(400, { message: 'ไม่พบผู้ใช้' })
     const what = kind(data)
 
-    const outcome = await prisma.$transaction(async (tx) => {
+    type Outcome = { status: number; message: string } | { credentials?: Credentials }
+    const outcome = await prisma.$transaction(async (tx): Promise<Outcome> => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(${USERS_LOCK})`
       const target = await tx.userTable.findUnique({
         where: { id },
@@ -82,10 +92,10 @@ const change =
       if (guard) return { status: 400, message: guard }
       const result = await apply(tx, target.id, data, target.meta)
       if (typeof result === 'string') return { status: 400, message: result }
-      return null
+      return { credentials: credentialsOf(result) }
     })
-    if (outcome) return fail(outcome.status, { id, message: outcome.message })
-    return { id, success: true }
+    if ('status' in outcome) return fail(outcome.status, { id, message: outcome.message })
+    return { id, success: true, credentials: outcome.credentials }
   }
 
 const on = (data: FormData, name: string) => data.get(name) === 'true'
@@ -114,16 +124,18 @@ export const actions = {
   ),
   resetPassword: change(
     () => 'password',
-    async (tx, id, d) => {
-      const password = d.get('password')?.toString()
-      const problem = passwordError(password)
-      if (problem) return problem
-      // a new hash changes the session's password version, so the user is signed out everywhere
-      await tx.userTable.update({
+    async (tx, id) => {
+      // generated like a new account's: shown to the admin once, and the user must replace it at
+      // the next login. The new hash changes the password version, so every session ends.
+      const password = generatePassword()
+      const user = await tx.userTable.update({
         where: { id },
-        data: { userPassword: await bcrypt.hash(password as string, 10) }
+        data: { userPassword: await bcrypt.hash(password, 10), mustChangePassword: true },
+        select: { userLogin: true, displayName: true }
       })
-      return null
+      return {
+        credentials: { displayName: user.displayName, username: user.userLogin, password }
+      }
     }
   ),
   rename: change(

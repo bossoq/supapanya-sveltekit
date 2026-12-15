@@ -1,10 +1,16 @@
 <script lang="ts">
   import { enhance, type SubmitFunction } from '$app/forms'
   import { addToast } from '#lib/store.js'
-  import type { PageServerData } from './$types'
+  import CredentialsCard from '#lib/components/CredentialsCard.svelte'
+  import type { ActionData, PageServerData } from './$types'
 
-  let { data }: { data: PageServerData } = $props()
+  let { data, form }: { data: PageServerData; form: ActionData } = $props()
   let filter = $state('')
+  // the generated password from the last reset, until the admin closes it
+  let dismissed: unknown = $state(null)
+  const credentials = $derived(
+    form && 'credentials' in form && form.credentials !== dismissed ? form.credentials : undefined
+  )
 
   const users = $derived(
     data.users.filter((u) => {
@@ -20,8 +26,11 @@
       if (question && !confirm(question)) return cancel()
       return async ({ result, update }) => {
         await update()
-        if (result.type === 'success') addToast(done)
-        else if (result.type === 'failure') {
+        if (result.type === 'success') {
+          addToast(done)
+          // a reset's password card is at the top of the page
+          if (result.data?.credentials) scrollTo({ top: 0, behavior: 'smooth' })
+        } else if (result.type === 'failure') {
           addToast(String(result.data?.message ?? 'บันทึกไม่สำเร็จ'), 'error')
         } else if (result.type === 'error') addToast('บันทึกไม่สำเร็จ', 'error')
       }
@@ -43,6 +52,16 @@
       >สร้างบัญชีใหม่</a
     >
   </div>
+  {#if credentials}
+    <div class="flex flex-col gap-2 max-w-xl">
+      <CredentialsCard {credentials} reset />
+      <button
+        type="button"
+        class="self-start text-sm text-gray-600 hover:underline"
+        onclick={() => (dismissed = credentials)}>ปิด</button
+      >
+    </div>
+  {/if}
   <label class="flex flex-col gap-1 max-w-sm">
     <span class="text-sm text-gray-600">ค้นหา</span>
     <input
@@ -68,6 +87,9 @@
           {#if u.meta.isAdmin}<span class="{pill} bg-purple-100 text-purple-700">ผู้ดูแลระบบ</span
             >{/if}
           {#if u.meta.live}<span class="{pill} bg-teal-100 text-teal-700">ห้องเรียนออนไลน์</span
+            >{/if}
+          {#if u.mustChangePassword}<span class="{pill} bg-amber-100 text-amber-800"
+              >รอตั้งรหัสผ่านใหม่</span
             >{/if}
           {#if !u.authorised}<span class="{pill} bg-red-100 text-red-700">ปิดใช้งาน</span>{/if}
         </div>
@@ -119,7 +141,7 @@
 
         <details class="text-sm">
           <summary class="cursor-pointer text-gray-600 hover:text-gray-900">
-            แก้ไขชื่อ / ตั้งรหัสผ่านใหม่
+            แก้ไขชื่อ / รีเซ็ตรหัสผ่าน
           </summary>
           <div class="flex flex-col sm:flex-row gap-4 mt-3">
             <form
@@ -145,25 +167,15 @@
               <form
                 method="POST"
                 action="?/resetPassword"
-                class="flex gap-2 items-end"
+                class="flex flex-col gap-1 items-start"
                 use:enhance={submit(
-                  `ตั้งรหัสผ่านใหม่ให้ ${u.displayName}? ผู้ใช้จะถูกออกจากระบบทุกอุปกรณ์`,
-                  'ตั้งรหัสผ่านใหม่แล้ว'
+                  `สร้างรหัสผ่านใหม่ให้ ${u.displayName}? ผู้ใช้จะถูกออกจากระบบทุกอุปกรณ์ และต้องตั้งรหัสผ่านใหม่เมื่อเข้าสู่ระบบครั้งถัดไป`,
+                  'สร้างรหัสผ่านใหม่แล้ว'
                 )}
               >
                 <input type="hidden" name="id" value={u.id} />
-                <label class="flex flex-col gap-1">
-                  <span class="text-gray-600">รหัสผ่านใหม่</span>
-                  <input
-                    type="password"
-                    name="password"
-                    required
-                    minlength="8"
-                    autocomplete="new-password"
-                    class="border border-gray-300 rounded-lg p-2"
-                  />
-                </label>
-                <button class="{btn} border-gray-300 hover:bg-gray-100">ตั้งรหัสผ่าน</button>
+                <span class="text-gray-600">รหัสผ่าน</span>
+                <button class="{btn} border-gray-300 hover:bg-gray-100">สร้างรหัสผ่านใหม่</button>
               </form>
             {/if}
           </div>
