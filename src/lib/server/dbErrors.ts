@@ -42,7 +42,7 @@ const PG_STATE = /^(08...|53300|57P0[123])$/
 
 // pg / pg-pool errors that reach us unwrapped, e.g. the pool's connect timeout
 const MESSAGES =
-  /Connection terminated|timeout exceeded when trying to connect|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/
+  /Connection terminated|timeout exceeded when trying to connect|Query read timeout|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/
 
 type Shape = {
   code?: unknown
