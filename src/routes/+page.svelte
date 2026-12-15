@@ -57,8 +57,10 @@
           class="text-md md:text-2xl text-white italic font-light text-center text-shadow-md text-shadow-black/60"
         >
           “วันนี้ระบบการสอนสดออนไลน์ของเราพร้อมแล้ว ด้วยความคมชัด Full HD พร้อมวิดีโอย้อนหลังกว่า <span
-            class="underline">300</span
-          > วิดีโอ”
+            class="underline"
+          >
+            300
+          </span> วิดีโอ”
         </p>
       </div>
     </div>

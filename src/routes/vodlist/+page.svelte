@@ -180,9 +180,9 @@
                 on:click={() => toggleSort('id')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                ID <span class={sortCol === 'id' ? 'text-teal-700' : 'text-gray-500'}
-                  >{sortIcon('id')}</span
-                >
+                ID <span class={sortCol === 'id' ? 'text-teal-700' : 'text-gray-500'}>
+                  {sortIcon('id')}
+                </span>
               </button>
             </th>
             <th class="px-4 py-3">
@@ -191,9 +191,9 @@
                 on:click={() => toggleSort('name')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                ชื่อ <span class={sortCol === 'name' ? 'text-teal-700' : 'text-gray-500'}
-                  >{sortIcon('name')}</span
-                >
+                ชื่อ <span class={sortCol === 'name' ? 'text-teal-700' : 'text-gray-500'}>
+                  {sortIcon('name')}
+                </span>
               </button>
             </th>
             <th class="px-4 py-3">
@@ -202,9 +202,9 @@
                 on:click={() => toggleSort('baseUrl')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                Base URL <span class={sortCol === 'baseUrl' ? 'text-teal-700' : 'text-gray-500'}
-                  >{sortIcon('baseUrl')}</span
-                >
+                Base URL <span class={sortCol === 'baseUrl' ? 'text-teal-700' : 'text-gray-500'}>
+                  {sortIcon('baseUrl')}
+                </span>
               </button>
             </th>
             <th class="px-4 py-3 w-44">
@@ -213,9 +213,9 @@
                 on:click={() => toggleSort('datetime')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                วันที่ <span class={sortCol === 'datetime' ? 'text-teal-700' : 'text-gray-500'}
-                  >{sortIcon('datetime')}</span
-                >
+                วันที่ <span class={sortCol === 'datetime' ? 'text-teal-700' : 'text-gray-500'}>
+                  {sortIcon('datetime')}
+                </span>
               </button>
             </th>
             <th class="px-4 py-3 w-28">
@@ -224,9 +224,9 @@
                 on:click={() => toggleSort('fileType')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                ประเภท <span class={sortCol === 'fileType' ? 'text-teal-700' : 'text-gray-500'}
-                  >{sortIcon('fileType')}</span
-                >
+                ประเภท <span class={sortCol === 'fileType' ? 'text-teal-700' : 'text-gray-500'}>
+                  {sortIcon('fileType')}
+                </span>
               </button>
             </th>
             <th class="px-4 py-3 w-28">
@@ -235,9 +235,9 @@
                 on:click={() => toggleSort('allowAll')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                เปิดทั้งหมด <span class={sortCol === 'allowAll' ? 'text-teal-700' : 'text-gray-500'}
-                  >{sortIcon('allowAll')}</span
-                >
+                เปิดทั้งหมด <span class={sortCol === 'allowAll' ? 'text-teal-700' : 'text-gray-500'}>
+                  {sortIcon('allowAll')}
+                </span>
               </button>
             </th>
             <th class="px-4 py-3 w-52">
@@ -246,10 +246,9 @@
                 on:click={() => toggleSort('accessCount')}
                 class="flex items-center gap-1 uppercase font-semibold hover:text-gray-800 transition-colors"
               >
-                ผู้เข้าถึง <span
-                  class={sortCol === 'accessCount' ? 'text-teal-700' : 'text-gray-500'}
-                  >{sortIcon('accessCount')}</span
-                >
+                ผู้เข้าถึง <span class={sortCol === 'accessCount' ? 'text-teal-700' : 'text-gray-500'}>
+                  {sortIcon('accessCount')}
+                </span>
               </button>
             </th>
             <th class="px-4 py-3 w-24 text-center uppercase font-semibold">จัดการ</th>
@@ -284,17 +283,17 @@
               </td>
               <td class="px-4 py-3">
                 {#if video.allowAll}
-                  <span class="px-2 py-0.5 rounded-sm text-xs bg-green-100 text-green-700"
-                    >ทุกคน</span
-                  >
+                  <span class="px-2 py-0.5 rounded-sm text-xs bg-green-100 text-green-700">
+                    ทุกคน
+                  </span>
                 {:else if video.videoAccess.length === 0}
                   <span class="px-2 py-0.5 rounded-sm text-xs bg-red-100 text-red-700">ไม่มี</span>
                 {:else}
                   <div class="flex flex-wrap gap-1">
                     {#each video.videoAccess.slice(0, 2) as a}
-                      <span class="px-2 py-0.5 rounded-sm text-xs bg-blue-100 text-blue-700"
-                        >{a.displayName}</span
-                      >
+                      <span class="px-2 py-0.5 rounded-sm text-xs bg-blue-100 text-blue-700">
+                        {a.displayName}
+                      </span>
                     {/each}
                     {#if video.videoAccess.length > 2}
                       <span class="text-xs text-gray-500">+{video.videoAccess.length - 2}</span>
@@ -385,9 +384,9 @@
         </div>
 
         <div>
-          <label for="fileType" class="block mb-1 text-sm font-medium text-gray-700"
-            >ประเภทไฟล์</label
-          >
+          <label for="fileType" class="block mb-1 text-sm font-medium text-gray-700">
+            ประเภทไฟล์
+          </label>
           <select
             id="fileType"
             name="fileType"
@@ -567,9 +566,9 @@
         </div>
 
         <div>
-          <label for="new-baseUrl" class="block mb-1 text-sm font-medium text-gray-700"
-            >Base URL</label
-          >
+          <label for="new-baseUrl" class="block mb-1 text-sm font-medium text-gray-700">
+            Base URL
+          </label>
           <input
             type="text"
             id="new-baseUrl"
@@ -581,9 +580,9 @@
         </div>
 
         <div>
-          <label for="new-fileType" class="block mb-1 text-sm font-medium text-gray-700"
-            >ประเภทไฟล์</label
-          >
+          <label for="new-fileType" class="block mb-1 text-sm font-medium text-gray-700">
+            ประเภทไฟล์
+          </label>
           <select
             id="new-fileType"
             name="fileType"

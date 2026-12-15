@@ -75,11 +75,7 @@
       </svg>
       <div class="max-w-xl">
         <a href="https://goo.gl/maps/gdjEErdsk46xZTpBA" target="_blank" rel="noreferrer">
-          <img
-            src="/images/googlemaps.jpg"
-            alt="เปิดตำแหน่งสถาบันใน Google Maps"
-            class="h-[20vh]"
-          />
+          <img src="/images/googlemaps.jpg" alt="เปิดตำแหน่งสถาบันใน Google Maps" class="h-[20vh]" />
         </a>
       </div>
     </section>

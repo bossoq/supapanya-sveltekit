@@ -41,9 +41,7 @@
             value={page.url.searchParams.get('redirectTo') ?? '/'}
           />
           <div>
-            <label for="username" class="block mb-2 text-sm font-medium text-gray-800"
-              >ชื่อผู้ใช้</label
-            >
+            <label for="username" class="block mb-2 text-sm font-medium text-gray-800">ชื่อผู้ใช้</label>
             <input
               type="text"
               name="username"
@@ -58,9 +56,9 @@
             />
           </div>
           <div>
-            <label for="password" class="block mb-2 text-sm font-medium text-gray-800"
-              >รหัสผ่าน</label
-            >
+            <label for="password" class="block mb-2 text-sm font-medium text-gray-800">
+              รหัสผ่าน
+            </label>
             <input
               type="password"
               name="password"
@@ -75,8 +73,9 @@
             type="submit"
             disabled={busy}
             class="btn-primary w-full focus:ring-4 focus:outline-hidden focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-60"
-            >{busy ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</button
           >
+            {busy ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+          </button>
         </form>
         {#if form && form.message}
           <div class="text-red-600 text-sm font-medium" role="alert">

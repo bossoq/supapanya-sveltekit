@@ -5,7 +5,6 @@
   // Escape, hides the page behind it from screen readers and returns focus to the opener.
   // modalViewed is written back to the parent (bind:modalViewed) when the dialog closes
   let {
-    // eslint-disable-next-line no-useless-assignment
     modalViewed = $bindable(),
     label,
     children

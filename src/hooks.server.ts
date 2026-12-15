@@ -60,10 +60,7 @@ const gate: Handle = ({ event, resolve }) => {
     return Response.json({ success: false, message: 'Unauthorized' }, { status: 401 })
   }
   if (access.action === 'passwordChangeRequired') {
-    return Response.json(
-      { success: false, message: 'กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน' },
-      { status: 403 }
-    )
+    return Response.json({ success: false, message: 'กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน' }, { status: 403 })
   }
   if (access.action === 'redirect') redirect(302, access.location)
   return resolve(event)

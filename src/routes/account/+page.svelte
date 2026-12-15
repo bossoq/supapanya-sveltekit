@@ -29,8 +29,7 @@
         </p>
       {:else if data.user.mustChangePassword}
         <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
-          เพื่อความปลอดภัยของบัญชี สถาบันขอให้ทุกคนตั้งรหัสผ่านใหม่ กรุณากรอกรหัสผ่านที่ใช้อยู่
-          แล้วตั้งรหัสผ่านใหม่ก่อนเริ่มใช้งาน
+          เพื่อความปลอดภัยของบัญชี สถาบันขอให้ทุกคนตั้งรหัสผ่านใหม่ กรุณากรอกรหัสผ่านที่ใช้อยู่ แล้วตั้งรหัสผ่านใหม่ก่อนเริ่มใช้งาน
         </p>
       {/if}
       <h2 class="text-lg font-semibold text-gray-800">
@@ -52,9 +51,9 @@
       >
         <input type="hidden" name="username" value={data.user.userLogin} autocomplete="username" />
         <div>
-          <label for="current" class="block mb-2 text-sm font-medium text-gray-800"
-            >{data.user.temporaryPassword ? 'รหัสผ่านชั่วคราว' : 'รหัสผ่านปัจจุบัน'}</label
-          >
+          <label for="current" class="block mb-2 text-sm font-medium text-gray-800">
+            {data.user.temporaryPassword ? 'รหัสผ่านชั่วคราว' : 'รหัสผ่านปัจจุบัน'}
+          </label>
           <input
             type="password"
             id="current"
@@ -65,9 +64,9 @@
           />
         </div>
         <div>
-          <label for="password" class="block mb-2 text-sm font-medium text-gray-800"
-            >รหัสผ่านใหม่</label
-          >
+          <label for="password" class="block mb-2 text-sm font-medium text-gray-800">
+            รหัสผ่านใหม่
+          </label>
           <input
             type="password"
             id="password"
@@ -80,9 +79,9 @@
           />
         </div>
         <div>
-          <label for="confirm" class="block mb-2 text-sm font-medium text-gray-800"
-            >ยืนยันรหัสผ่านใหม่</label
-          >
+          <label for="confirm" class="block mb-2 text-sm font-medium text-gray-800">
+            ยืนยันรหัสผ่านใหม่
+          </label>
           <input
             type="password"
             id="confirm"
@@ -112,9 +111,8 @@
         <hr class="border-gray-200" />
         <h2 class="text-lg font-semibold text-gray-800">อุปกรณ์อื่น</h2>
         <p class="text-sm text-gray-600">
-          ลืมออกจากระบบบนเครื่องอื่น หรือทำโทรศัพท์หาย?
-          ออกจากระบบทุกเครื่องยกเว้นเครื่องนี้ได้ที่นี่ (การเข้าสู่ระบบแต่ละครั้งใช้ได้นานสุด 30
-          วัน)
+          ลืมออกจากระบบบนเครื่องอื่น หรือทำโทรศัพท์หาย? ออกจากระบบทุกเครื่องยกเว้นเครื่องนี้ได้ที่นี่
+          (การเข้าสู่ระบบแต่ละครั้งใช้ได้นานสุด 30 วัน)
         </p>
         <form
           method="POST"

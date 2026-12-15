@@ -12,8 +12,7 @@ const DUMMY_HASH = '$2b$10$VjLfwqgkhi9gpPPCKvWnYO1AH2pqDV/y/HLrUX2QsR5BcDg9ML75u
 
 const WRONG_CREDENTIALS = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
 const TOO_MANY = 'เข้าสู่ระบบผิดหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองใหม่'
-const TEMP_EXPIRED =
-  'รหัสผ่านชั่วคราวนี้หมดอายุแล้ว (ใช้ได้ 7 วัน) กรุณาติดต่อสถาบันเพื่อขอรหัสผ่านใหม่'
+const TEMP_EXPIRED = 'รหัสผ่านชั่วคราวนี้หมดอายุแล้ว (ใช้ได้ 7 วัน) กรุณาติดต่อสถาบันเพื่อขอรหัสผ่านใหม่'
 
 export const actions = {
   default: async ({ cookies, request, getClientAddress }) => {

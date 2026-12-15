@@ -23,8 +23,10 @@
 {#if editable && content}
   <button
     class="btn-primary p-2 my-2 text-md md:text-lg rounded-lg transition-all ease-in-out duration-200"
-    onclick={() => (editMode = !editMode)}>{editMode ? 'Normal Mode' : 'Edit Mode'}</button
+    onclick={() => (editMode = !editMode)}
   >
+    {editMode ? 'Normal Mode' : 'Edit Mode'}
+  </button>
 {/if}
 {#if editMode && content}
   {#await loadEditor()}

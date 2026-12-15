@@ -125,9 +125,9 @@
               <svg class="aspect-square w-5 ml-2" fill="currentColor" aria-hidden="true">
                 <use xlink:href="{remixiconUrl}#ri-time-fill" />
               </svg>
-              <time datetime={new Date(blog.postDate).toISOString()}
-                >{formatThaiDate(blog.postDate)}</time
-              >
+              <time datetime={new Date(blog.postDate).toISOString()}>
+                {formatThaiDate(blog.postDate)}
+              </time>
             </div>
             {#if user?.meta.isAdmin}
               <div class="flex flex-row items-center justify-end gap-1 flex-1">

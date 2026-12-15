@@ -286,9 +286,9 @@
             <li>
               <!-- a POST form, so a GET of /logout (prefetch, planted link) cannot log anyone out -->
               <form method="POST" action="/logout">
-                <button type="submit" class="{itemClass} block {stateClass(false)}"
-                  >ออกจากระบบ</button
-                >
+                <button type="submit" class="{itemClass} block {stateClass(false)}">
+                  ออกจากระบบ
+                </button>
               </form>
             </li>
           {/if}

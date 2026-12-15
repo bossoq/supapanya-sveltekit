@@ -58,8 +58,10 @@
       <button
         type="button"
         class="self-start text-sm text-gray-600 hover:underline"
-        onclick={() => (dismissed = credentials)}>ปิด</button
+        onclick={() => (dismissed = credentials)}
       >
+        ปิด
+      </button>
     </div>
   {/if}
   <label class="flex flex-col gap-1 max-w-sm">
@@ -84,15 +86,15 @@
           <span class="font-semibold text-gray-800">{u.displayName}</span>
           <span class="text-sm text-gray-500">@{u.userLogin}</span>
           {#if self}<span class="{pill} bg-blue-100 text-blue-700">คุณ</span>{/if}
-          {#if u.meta.isAdmin}<span class="{pill} bg-purple-100 text-purple-700">ผู้ดูแลระบบ</span
-            >{/if}
-          {#if u.meta.live}<span class="{pill} bg-teal-100 text-teal-700">ห้องเรียนออนไลน์</span
-            >{/if}
-          {#if u.passwordExpired}<span class="{pill} bg-red-100 text-red-700"
-              >รหัสผ่านชั่วคราวหมดอายุ</span
-            >{:else if u.mustChangePassword}<span class="{pill} bg-amber-100 text-amber-800"
-              >รอตั้งรหัสผ่านใหม่</span
-            >{/if}
+          {#if u.meta.isAdmin}<span class="{pill} bg-purple-100 text-purple-700">
+              ผู้ดูแลระบบ
+            </span>{/if}
+          {#if u.meta.live}<span class="{pill} bg-teal-100 text-teal-700">ห้องเรียนออนไลน์</span>{/if}
+          {#if u.passwordExpired}<span class="{pill} bg-red-100 text-red-700">
+              รหัสผ่านชั่วคราวหมดอายุ
+            </span>{:else if u.mustChangePassword}<span class="{pill} bg-amber-100 text-amber-800">
+              รอตั้งรหัสผ่านใหม่
+            </span>{/if}
           {#if !u.authorised}<span class="{pill} bg-red-100 text-red-700">ปิดใช้งาน</span>{/if}
         </div>
 
@@ -123,9 +125,7 @@
             method="POST"
             action="?/setActive"
             use:enhance={submit(
-              u.authorised
-                ? `ปิดใช้งานบัญชี ${u.displayName}? ผู้ใช้จะถูกออกจากระบบทันที`
-                : undefined
+              u.authorised ? `ปิดใช้งานบัญชี ${u.displayName}? ผู้ใช้จะถูกออกจากระบบทันที` : undefined
             )}
           >
             <input type="hidden" name="id" value={u.id} />
@@ -198,9 +198,9 @@
       <ol class="mt-3 flex flex-col divide-y divide-gray-100 text-sm">
         {#each data.audit as a (a.id)}
           <li class="flex flex-col gap-0.5 py-2 sm:flex-row sm:gap-3">
-            <time class="shrink-0 text-gray-500 sm:w-56" datetime={a.createdAt.toISOString()}
-              >{formatThaiDateTime(a.createdAt)}</time
-            >
+            <time class="shrink-0 text-gray-500 sm:w-56" datetime={a.createdAt.toISOString()}>
+              {formatThaiDateTime(a.createdAt)}
+            </time>
             <span class="text-gray-800">
               <span class="font-medium">{a.actor.displayName}</span>
               {auditLabel(a.action)}
