@@ -1,4 +1,4 @@
-import { error, redirect } from '@sveltejs/kit'
+import { redirect } from '@sveltejs/kit'
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks'
 import { sequence } from '@sveltejs/kit/hooks'
 import { prisma } from '#lib/server/db.js'
@@ -11,6 +11,7 @@ import {
 import { needsRefresh, SESSION_COOKIE, sessionUser } from '#lib/server/session.js'
 import { decideAccess } from '#lib/server/access.js'
 import { isDatabaseUnavailable, OUTAGE_MESSAGE } from '#lib/server/dbErrors.js'
+import fallbackPage from './error.html?raw'
 
 const select = {
   id: true,
@@ -21,6 +22,28 @@ const select = {
   userPassword: true,
   mustChangePassword: true
 } as const
+
+/**
+ * The outage answer for a request that needs a login while the user lookup can't reach the
+ * database. Returned rather than thrown, so it passes through securityHeaders: a page gets the
+ * static fallback page, a client-side navigation (__data.json) the JSON error SvelteKit's router
+ * turns into +error.svelte, and the API a JSON message.
+ */
+const outageResponse = (isDataRequest: boolean, isApi: boolean) => {
+  if (isApi) return Response.json({ success: false, message: OUTAGE_MESSAGE }, { status: 503 })
+  if (isDataRequest) return Response.json({ status: 503, message: OUTAGE_MESSAGE }, { status: 503 })
+  const html = fallbackPage
+    .replaceAll('%sveltekit.status%', '503')
+    .replaceAll('%sveltekit.error.message%', OUTAGE_MESSAGE)
+  return new Response(html, {
+    status: 503,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      // the page has inline CSS only, no scripts
+      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'"
+    }
+  })
+}
 
 // event.url has SvelteKit's /__data.json suffix stripped, so client-side navigations are checked
 // against the page path, not the data request path
@@ -64,13 +87,7 @@ const session: Handle = async ({ event, resolve }) => {
         event.route.id !== null
       )
       if (access.action === 'allow') return gate({ event, resolve })
-      if (access.action === 'unauthorized') {
-        return Response.json(
-          { success: false, message: OUTAGE_MESSAGE },
-          { status: 503, headers: { 'retry-after': '30' } }
-        )
-      }
-      error(503, OUTAGE_MESSAGE)
+      return outageResponse(event.isDataRequest, access.action === 'unauthorized')
     }
     const user = claims ? sessionUser(claims, row) : null
     if (claims && user) {

@@ -96,28 +96,30 @@
       </a>
     </div>
   </div>
-  <div class="container flex flex-col justify-center pb-8">
-    <h2 class="text-2xl md:text-4xl font-semibold">บทความล่าสุด</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-      {#each data.props.posts as { title, link, picture }}
-        <a class="group gap-1 flex flex-col items-center" href="/blog/{link}">
-          <span class="w-full overflow-hidden">
-            {#if picture}
-              <img
-                src={picture}
-                alt=""
-                loading="lazy"
-                class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
-              />
-            {:else}
-              <span class="w-full aspect-video bg-gray-100 flex items-center justify-center">
-                <img src="/images/logo.png" alt="" class="w-1/3 object-contain opacity-60" />
-              </span>
-            {/if}
-          </span>
-          <p>{title}</p>
-        </a>
-      {/each}
+  {#if data.props.posts.length > 0}
+    <div class="container flex flex-col justify-center pb-8">
+      <h2 class="text-2xl md:text-4xl font-semibold">บทความล่าสุด</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+        {#each data.props.posts as { title, link, picture }}
+          <a class="group gap-1 flex flex-col items-center" href="/blog/{link}">
+            <span class="w-full overflow-hidden">
+              {#if picture}
+                <img
+                  src={picture}
+                  alt=""
+                  loading="lazy"
+                  class="w-full aspect-video object-cover group-hover:scale-110 transition-all duration-300 ease-in-out"
+                />
+              {:else}
+                <span class="w-full aspect-video bg-gray-100 flex items-center justify-center">
+                  <img src="/images/logo.png" alt="" class="w-1/3 object-contain opacity-60" />
+                </span>
+              {/if}
+            </span>
+            <p>{title}</p>
+          </a>
+        {/each}
+      </div>
     </div>
-  </div>
+  {/if}
 </div>

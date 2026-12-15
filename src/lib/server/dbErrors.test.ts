@@ -17,6 +17,7 @@ describe('isDatabaseUnavailable', () => {
       isDatabaseUnavailable(new Error('Connection terminated due to connection timeout'))
     ).toBe(true)
     expect(isDatabaseUnavailable({ errorCode: 'P1001', message: "Can't reach" })).toBe(true)
+    expect(isDatabaseUnavailable(new Error('Query read timeout'))).toBe(true) // pool query_timeout
     // what a page load got from a warm pool after the database stopped
     const refused = Object.assign(new Error('Invalid `prisma.postTable.findMany()` invocation:'), {
       code: 'ECONNREFUSED',
