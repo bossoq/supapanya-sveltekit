@@ -5,6 +5,7 @@ import { setSessionCookie, signSessionToken } from '#lib/server/jwt.js'
 import { releaseAttempt, reserveAttempt } from '#lib/server/loginThrottle.js'
 import { passwordVersion, safeRedirect } from '#lib/server/session.js'
 import { passwordError } from '#lib/server/userAdmin.js'
+import { replacePasswordIfUnchanged } from '#lib/server/passwordChange.js'
 import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -49,10 +50,11 @@ export const actions = {
       return fail(400, { message: 'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม' })
     }
     const hash = await bcrypt.hash(next as string, 10)
-    await prisma.userTable.update({
-      where: { id: locals.user.id },
-      data: { userPassword: hash, mustChangePassword: false }
-    })
+    if (!(await replacePasswordIfUnchanged(prisma, locals.user.id, row.userPassword, hash))) {
+      // an admin reset the password while this request ran; the reset stands, and this session
+      // ends on the next request
+      return fail(409, { message: 'รหัสผ่านของบัญชีนี้เพิ่งถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่' })
+    }
     // other devices are signed out by the new password version; keep this one signed in
     setSessionCookie(cookies, await signSessionToken(locals.user.id, passwordVersion(hash)))
     // a forced change (generated password) carries on to the page the user was heading for
