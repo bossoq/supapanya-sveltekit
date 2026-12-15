@@ -33,12 +33,12 @@ const extensions: Extensions = [
     },
     orderedList: {
       HTMLAttributes: {
-        class: 'w-full text-lg md:text-xl list-decimal font-bold'
+        class: 'w-full text-lg md:text-xl list-decimal font-bold pl-9 md:pl-10'
       }
     },
     bulletList: {
       HTMLAttributes: {
-        class: 'w-full text-lg md:text-xl list-disc font-bold'
+        class: 'w-full text-lg md:text-xl list-disc font-bold pl-9 md:pl-10'
       }
     },
     blockquote: {
