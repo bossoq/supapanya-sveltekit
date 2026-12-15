@@ -2,6 +2,8 @@
   import { enhance, type SubmitFunction } from '$app/forms'
   import { addToast } from '#lib/store.js'
   import CredentialsCard from '#lib/components/CredentialsCard.svelte'
+  import { auditDetail, auditLabel } from '#lib/audit.js'
+  import { formatThaiDateTime } from '#lib/dates.js'
   import type { ActionData, PageServerData } from './$types'
 
   let { data, form }: { data: PageServerData; form: ActionData } = $props()
@@ -185,4 +187,30 @@
       <li class="text-gray-500">ไม่พบผู้ใช้</li>
     {/each}
   </ul>
+
+  <details class="mt-4 rounded-lg border border-gray-200 bg-white p-4">
+    <summary class="cursor-pointer font-semibold text-gray-800">
+      ประวัติการจัดการผู้ใช้ (ล่าสุด {data.audit.length} รายการ)
+    </summary>
+    {#if data.audit.length === 0}
+      <p class="mt-3 text-sm text-gray-500">ยังไม่มีรายการ</p>
+    {:else}
+      <ol class="mt-3 flex flex-col divide-y divide-gray-100 text-sm">
+        {#each data.audit as a (a.id)}
+          <li class="flex flex-col gap-0.5 py-2 sm:flex-row sm:gap-3">
+            <time class="shrink-0 text-gray-500 sm:w-56" datetime={a.createdAt.toISOString()}
+              >{formatThaiDateTime(a.createdAt)}</time
+            >
+            <span class="text-gray-800">
+              <span class="font-medium">{a.actor.displayName}</span>
+              {auditLabel(a.action)}
+              <span class="font-medium">{a.target.displayName}</span>
+              <span class="text-gray-500">@{a.target.userLogin}</span>
+              {auditDetail(a.action, a.detail)}
+            </span>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+  </details>
 </div>

@@ -11,6 +11,8 @@ import {
 } from '#lib/server/userAdmin.js'
 import { generatePassword } from '#lib/server/passwords.js'
 import type { Credentials } from '#lib/credentials.js'
+import { auditActionFor } from '#lib/audit.js'
+import { recordAudit } from '#lib/server/audit.js'
 import type { Prisma } from '@prisma/client'
 import type { Actions, PageServerLoad } from './$types'
 
@@ -29,7 +31,21 @@ export const load: PageServerLoad = async ({ locals }) => {
       registeredDate: true
     }
   })
+  // the latest entries of the admin audit log, newest first
+  const audit = await prisma.adminAudit.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+    select: {
+      id: true,
+      createdAt: true,
+      action: true,
+      detail: true,
+      actor: { select: { displayName: true, userLogin: true } },
+      target: { select: { displayName: true, userLogin: true } }
+    }
+  })
   return {
+    audit: audit.map((a) => ({ ...a, id: Number(a.id) })),
     me: locals.user.id,
     users: users.map((u) => ({
       id: Number(u.id),
@@ -77,7 +93,7 @@ const change =
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(${USERS_LOCK})`
       const target = await tx.userTable.findUnique({
         where: { id },
-        select: { id: true, meta: true, authorised: true }
+        select: { id: true, meta: true, authorised: true, displayName: true }
       })
       if (!target) return { status: 404, message: 'ไม่พบผู้ใช้' }
       const activeAdmins = await tx.userTable.count({
@@ -92,6 +108,15 @@ const change =
       if (guard) return { status: 400, message: guard }
       const result = await apply(tx, target.id, data, target.meta)
       if (typeof result === 'string') return { status: 400, message: result }
+      await recordAudit(tx, {
+        actorId: actor.id,
+        targetId: target.id,
+        action: auditActionFor[what],
+        detail:
+          what === 'rename'
+            ? { from: target.displayName, to: data.get('displayName')?.toString().trim() ?? '' }
+            : undefined
+      })
       return { credentials: credentialsOf(result) }
     })
     if ('status' in outcome) return fail(outcome.status, { id, message: outcome.message })

@@ -1,11 +1,6 @@
 import { error, fail } from '@sveltejs/kit'
 import { prisma } from '#lib/server/db.js'
-import {
-  isForeignKeyViolation,
-  isNotFound,
-  parseId,
-  parseVideoInput
-} from '#lib/server/validate.js'
+import { isForeignKeyViolation, parseId, parseVideoInput } from '#lib/server/validate.js'
 import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -79,12 +74,13 @@ export const actions = {
     const video = videoFields(data)
     if (!video.ok) return badInput(video.error)
 
-    try {
-      await prisma.videoTable.update({ where: { id: BigInt(id) }, data: video.value })
-    } catch (e) {
-      if (isNotFound(e)) return videoNotFound()
-      throw e
-    }
+    // only lesson videos: studytips and portfolio rows aren't managed here, so an id from those
+    // lists is "not found" rather than silently renamed (and, with allowAll unchecked, hidden)
+    const { count } = await prisma.videoTable.updateMany({
+      where: { id: BigInt(id), type: 'vod' },
+      data: video.value
+    })
+    if (count === 0) return videoNotFound()
     return { success: true }
   },
 
@@ -94,12 +90,9 @@ export const actions = {
     const id = parseId((await request.formData()).get('id'))
     if (id === null) return badInput('Invalid id')
 
-    try {
-      await prisma.videoTable.delete({ where: { id: BigInt(id) } })
-    } catch (e) {
-      if (isNotFound(e)) return videoNotFound()
-      throw e
-    }
+    // lesson videos only, as above; videoAccess rows go with it (ON DELETE CASCADE)
+    const { count } = await prisma.videoTable.deleteMany({ where: { id: BigInt(id), type: 'vod' } })
+    if (count === 0) return videoNotFound()
     return { success: true }
   },
 
